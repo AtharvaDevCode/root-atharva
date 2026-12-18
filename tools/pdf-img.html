@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>pdf → img — atharva@arch</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/rice.css" />
+  <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs" type="module"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+  <style>
+    .nb-shell {
+      position: fixed;
+      inset: 52px 22px 22px 22px;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+      padding: 1.1rem;
+      border: 1px solid var(--line);
+      background: var(--win-focus);
+      backdrop-filter: blur(12px) saturate(125%);
+      transition: border-color 140ms ease, box-shadow 140ms ease;
+    }
+    .nb-shell.dragover {
+      border-color: var(--cyan);
+      box-shadow: inset 0 0 0 1px var(--cyan);
+    }
+    .nb-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+    .controls {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .nb-btn, .nb-link, .nb-select {
+      padding: 0.42rem 0.72rem;
+      border: 1px solid var(--line);
+      background: rgba(10, 15, 19, 0.42);
+      color: var(--fg);
+      text-decoration: none;
+      font: inherit;
+      font-size: 0.76rem;
+      cursor: pointer;
+    }
+    .nb-select {
+      outline: none;
+    }
+    .nb-btn:hover, .nb-link:hover, .nb-select:hover {
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+    .nb-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .nb-btn.primary {
+      border-color: var(--cyan);
+      background: rgba(148, 226, 255, 0.14);
+      color: var(--cyan);
+      font-weight: 700;
+    }
+    .nb-btn.danger:hover {
+      border-color: var(--rose);
+      color: var(--rose);
+    }
+    .nb-out {
+      flex: 1;
+      min-height: 0;
+      overflow: auto;
+      padding: 1.1rem;
+      border: 1px dashed var(--line);
+      background: rgba(10, 15, 19, 0.36);
+      transition: border-color 140ms ease, background 140ms ease;
+    }
+    .nb-shell.dragover .nb-out {
+      border-color: var(--cyan);
+      background: rgba(148, 226, 255, 0.08);
+    }
+    .nb-empty {
+      color: var(--muted);
+      font-size: 0.86rem;
+      line-height: 1.6;
+    }
+    .nb-empty b {
+      color: var(--cyan);
+      font-weight: 600;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      gap: 0.85rem;
+    }
+    .card {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      padding: 0.55rem;
+      border: 1px solid var(--line);
+      background: rgba(10, 15, 19, 0.55);
+    }
+    .thumb-wrap {
+      aspect-ratio: 4 / 3;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .thumb-wrap img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+    .card-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.7rem;
+      color: var(--muted);
+      gap: 0.35rem;
+    }
+    .card-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--fg);
+      font-size: 0.72rem;
+    }
+    .dl-btn {
+      padding: 0.3rem 0.5rem;
+      font: inherit;
+      font-size: 0.72rem;
+      border: 1px solid var(--line);
+      background: rgba(10, 15, 19, 0.45);
+      color: var(--fg);
+      cursor: pointer;
+      text-align: center;
+    }
+    .dl-btn:hover {
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+  </style>
+</head>
+<body data-theme="meadow">
+  <div class="wallpaper" id="wall"></div>
+  <main class="nb-shell" id="nb-shell">
+    <div class="nb-bar">
+      <div class="controls">
+        <label class="nb-btn primary">open PDF <input id="pdf-in" type="file" accept="application/pdf,.pdf" hidden /></label>
+        <select class="nb-select" id="fmt" title="Output format">
+          <option value="png" selected>PNG</option>
+          <option value="jpeg">JPEG</option>
+        </select>
+        <select class="nb-select" id="scale" title="Render scale">
+          <option value="1.5">1.5× (fast)</option>
+          <option value="2" selected>2× (crisp)</option>
+          <option value="3">3× (high DPI)</option>
+        </select>
+        <button class="nb-btn primary" id="zip-btn" type="button" disabled>download ZIP</button>
+        <button class="nb-btn danger" id="clear-btn" type="button" disabled>clear</button>
+        <span id="status" style="color:var(--muted);font-size:0.75rem;">no PDF loaded</span>
+      </div>
+      <a class="nb-link" href="/tools/">&lt;- tools</a>
+    </div>
+
+    <div class="nb-out" id="nb-out">
+      <div class="nb-empty">Drop a <b>.pdf</b> file anywhere in this window, or click <b>open PDF</b> to render each page into downloadable images. Everything runs locally in your browser.</div>
+    </div>
+  </main>
+
+  <script type="module">
+    import * as pdfjsLib from "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs";
+    pdfjsLib.GlobalWorkerOptions.workerSrc =
+      "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs";
+
+    const THEMES = ["alley", "overpass", "fog", "meadow", "tempest"];
+    const FILES = ["1.jpg", "2.jpg", "3.jpg", "4.jpg", "5.jpg"];
+    const idx = Math.min(4, Math.max(0, Number(localStorage.getItem("atharva_theme_idx") || 3)));
+    document.body.dataset.theme = THEMES[idx];
+    document.getElementById("wall").style.backgroundImage = `url("/wallpapers/${FILES[idx]}")`;
+
+    const shell = document.getElementById("nb-shell");
+    const out = document.getElementById("nb-out");
+    const input = document.getElementById("pdf-in");
+    const fmtEl = document.getElementById("fmt");
+    const scaleEl = document.getElementById("scale");
+    const zipBtn = document.getElementById("zip-btn");
+    const clearBtn = document.getElementById("clear-btn");
+    const statusEl = document.getElementById("status");
+
+    let currentPdfBytes = null;
+    let baseName = "pages";
+    let renderedPages = []; // { pageNum, width, height, ext, mime, dataUrl, blob }
+
+    const triggerDownload = (urlOrBlob, filename) => {
+      const a = document.createElement("a");
+      const isBlob = urlOrBlob instanceof Blob;
+      const href = isBlob ? URL.createObjectURL(urlOrBlob) : urlOrBlob;
+      a.href = href;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      if (isBlob) setTimeout(() => URL.revokeObjectURL(href), 1500);
+    };
+
+    const renderCards = () => {
+      zipBtn.disabled = renderedPages.length === 0;
+      clearBtn.disabled = renderedPages.length === 0 && !currentPdfBytes;
+
+      if (!renderedPages.length) {
+        out.innerHTML = `<div class="nb-empty">Drop a <b>.pdf</b> file anywhere in this window, or click <b>open PDF</b> to render each page into downloadable images. Everything runs locally in your browser.</div>`;
+        return;
+      }
+
+      const grid = document.createElement("div");
+      grid.className = "grid";
+
+      renderedPages.forEach((p) => {
+        const filename = `${baseName}-page-${String(p.pageNum).padStart(2, "0")}.${p.ext}`;
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+          <div class="thumb-wrap"><img src="${p.dataUrl}" alt="Page ${p.pageNum}" /></div>
+          <div class="card-name" title="${filename}">${filename}</div>
+          <div class="card-meta"><span>page ${p.pageNum}</span><span>${p.width}×${p.height}</span></div>
+          <button class="dl-btn" type="button">download ${p.ext.toUpperCase()}</button>
+        `;
+        card.querySelector(".dl-btn").addEventListener("click", () => {
+          triggerDownload(p.blob, filename);
+        });
+        grid.appendChild(card);
+      });
+
+      out.innerHTML = "";
+      out.appendChild(grid);
+    };
+
+    const renderPdfBytes = async (bytes) => {
+      const ext = fmtEl.value;
+      const mime = ext === "jpeg" ? "image/jpeg" : "image/png";
+      const scale = Number(scaleEl.value);
+
+      statusEl.textContent = "loading PDF...";
+      zipBtn.disabled = true;
+      renderedPages = [];
+
+      try {
+        const pdf = await pdfjsLib.getDocument({ data: bytes.slice(0) }).promise;
+        const total = pdf.numPages;
+        const pages = [];
+
+        for (let pageNum = 1; pageNum <= total; pageNum++) {
+          statusEl.textContent = `rendering ${pageNum} / ${total}...`;
+          const page = await pdf.getPage(pageNum);
+          const viewport = page.getViewport({ scale });
+
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.round(viewport.width);
+          canvas.height = Math.round(viewport.height);
+          const ctx = canvas.getContext("2d");
+
+          if (ext === "jpeg") {
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+          }
+
+          await page.render({ canvasContext: ctx, viewport }).promise;
+
+          const dataUrl = canvas.toDataURL(mime, ext === "jpeg" ? 0.92 : undefined);
+          const blob = await new Promise((resolve) =>
+            canvas.toBlob(resolve, mime, ext === "jpeg" ? 0.92 : undefined)
+          );
+
+          pages.push({
+            pageNum,
+            width: canvas.width,
+            height: canvas.height,
+            ext,
+            mime,
+            dataUrl,
+            blob
+          });
+        }
+
+        renderedPages = pages;
+        statusEl.textContent = `${total} page${total === 1 ? "" : "s"} (${ext.toUpperCase()})`;
+        renderCards();
+      } catch (err) {
+        console.error(err);
+        statusEl.textContent = "render error";
+        out.innerHTML = `<div class="nb-empty">Failed to render PDF: <b>${String(err.message || err)}</b></div>`;
+      }
+    };
+
+    const handleFile = async (file) => {
+      if (!file) return;
+      baseName = file.name.replace(/\.pdf$/i, "") || "pages";
+      const buf = await file.arrayBuffer();
+      currentPdfBytes = new Uint8Array(buf);
+      await renderPdfBytes(currentPdfBytes);
+    };
+
+    input.addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (file) handleFile(file);
+      e.target.value = "";
+    });
+
+    fmtEl.addEventListener("change", () => {
+      if (currentPdfBytes) renderPdfBytes(currentPdfBytes);
+    });
+    scaleEl.addEventListener("change", () => {
+      if (currentPdfBytes) renderPdfBytes(currentPdfBytes);
+    });
+
+    clearBtn.addEventListener("click", () => {
+      currentPdfBytes = null;
+      renderedPages = [];
+      statusEl.textContent = "no PDF loaded";
+      renderCards();
+    });
+
+    zipBtn.addEventListener("click", async () => {
+      if (!renderedPages.length || !window.JSZip) return;
+      zipBtn.disabled = true;
+      const prevStatus = statusEl.textContent;
+      statusEl.textContent = "building ZIP...";
+      try {
+        const zip = new JSZip();
+        renderedPages.forEach((p) => {
+          const filename = `${baseName}-page-${String(p.pageNum).padStart(2, "0")}.${p.ext}`;
+          zip.file(filename, p.blob);
+        });
+        const blob = await zip.generateAsync({ type: "blob" });
+        triggerDownload(blob, `${baseName}-images.zip`);
+      } finally {
+        statusEl.textContent = prevStatus;
+        zipBtn.disabled = renderedPages.length === 0;
+      }
+    });
+
+    let dragDepth = 0;
+    const hasFiles = (e) => Array.from(e.dataTransfer?.types || []).includes("Files");
+
+    window.addEventListener("dragover", (e) => {
+      if (hasFiles(e)) e.preventDefault();
+    });
+    window.addEventListener("drop", (e) => {
+      if (hasFiles(e)) e.preventDefault();
+    });
+
+    shell.addEventListener("dragenter", (e) => {
+      if (!hasFiles(e)) return;
+      e.preventDefault();
+      dragDepth++;
+      shell.classList.add("dragover");
+    });
+    shell.addEventListener("dragover", (e) => {
+      if (!hasFiles(e)) return;
+      e.preventDefault();
+      e.dataTransfer.dropEffect = "copy";
+      shell.classList.add("dragover");
+    });
+    shell.addEventListener("dragleave", (e) => {
+      if (!hasFiles(e)) return;
+      dragDepth = Math.max(0, dragDepth - 1);
+      if (dragDepth === 0) shell.classList.remove("dragover");
+    });
+    shell.addEventListener("drop", (e) => {
+      if (!hasFiles(e)) return;
+      e.preventDefault();
+      dragDepth = 0;
+      shell.classList.remove("dragover");
+      const file = Array.from(e.dataTransfer.files || []).find(
+        (f) => f.type === "application/pdf" || /\.pdf$/i.test(f.name)
+      );
+      if (file) handleFile(file);
+    });
+  </script>
+  <script data-goatcounter="/pulse/hit"
+          data-goatcounter-settings='{"endpoint":"/pulse/hit"}'
+          src="/pulse/script.js"
+          async></script>
+</body>
+</html>

@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>img → pdf — atharva@arch</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/rice.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
+  <style>
+    .nb-shell {
+      position: fixed;
+      inset: 52px 22px 22px 22px;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+      padding: 1.1rem;
+      border: 1px solid var(--line);
+      background: var(--win-focus);
+      backdrop-filter: blur(12px) saturate(125%);
+      transition: border-color 140ms ease, box-shadow 140ms ease;
+    }
+    .nb-shell.dragover {
+      border-color: var(--cyan);
+      box-shadow: inset 0 0 0 1px var(--cyan);
+    }
+    .nb-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+    .controls {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .nb-btn, .nb-link, .nb-select {
+      padding: 0.42rem 0.72rem;
+      border: 1px solid var(--line);
+      background: rgba(10, 15, 19, 0.42);
+      color: var(--fg);
+      text-decoration: none;
+      font: inherit;
+      font-size: 0.76rem;
+      cursor: pointer;
+    }
+    .nb-select {
+      outline: none;
+    }
+    .nb-btn:hover, .nb-link:hover, .nb-select:hover {
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+    .nb-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .nb-btn.primary {
+      border-color: var(--cyan);
+      background: rgba(148, 226, 255, 0.14);
+      color: var(--cyan);
+      font-weight: 700;
+    }
+    .nb-btn.danger:hover {
+      border-color: var(--rose);
+      color: var(--rose);
+    }
+    .nb-out {
+      flex: 1;
+      min-height: 0;
+      overflow: auto;
+      padding: 1.1rem;
+      border: 1px dashed var(--line);
+      background: rgba(10, 15, 19, 0.36);
+      transition: border-color 140ms ease, background 140ms ease;
+    }
+    .nb-shell.dragover .nb-out {
+      border-color: var(--cyan);
+      background: rgba(148, 226, 255, 0.08);
+    }
+    .nb-empty {
+      color: var(--muted);
+      font-size: 0.86rem;
+      line-height: 1.6;
+    }
+    .nb-empty b {
+      color: var(--cyan);
+      font-weight: 600;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+      gap: 0.85rem;
+    }
+    .card {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      padding: 0.55rem;
+      border: 1px solid var(--line);
+      background: rgba(10, 15, 19, 0.55);
+    }
+    .thumb-wrap {
+      aspect-ratio: 4 / 3;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .thumb-wrap img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+    .card-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.7rem;
+      color: var(--muted);
+      gap: 0.35rem;
+    }
+    .card-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--fg);
+      font-size: 0.72rem;
+    }
+    .card-actions {
+      display: flex;
+      gap: 0.3rem;
+    }
+    .card-actions button {
+      flex: 1;
+      padding: 0.22rem 0.35rem;
+      font: inherit;
+      font-size: 0.7rem;
+      border: 1px solid var(--line);
+      background: rgba(10, 15, 19, 0.45);
+      color: var(--fg);
+      cursor: pointer;
+    }
+    .card-actions button:hover:not(:disabled) {
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+    .card-actions button.del:hover {
+      border-color: var(--rose);
+      color: var(--rose);
+    }
+    .card-actions button:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body data-theme="meadow">
+  <div class="wallpaper" id="wall"></div>
+  <main class="nb-shell" id="nb-shell">
+    <div class="nb-bar">
+      <div class="controls">
+        <label class="nb-btn primary">add images <input id="img-in" type="file" accept="image/*" multiple hidden /></label>
+        <select class="nb-select" id="page-size" title="Page size">
+          <option value="a4" selected>A4</option>
+          <option value="letter">Letter</option>
+          <option value="fit">Fit to image</option>
+        </select>
+        <select class="nb-select" id="orientation" title="Orientation">
+          <option value="auto" selected>Auto orient</option>
+          <option value="portrait">Portrait</option>
+          <option value="landscape">Landscape</option>
+        </select>
+        <select class="nb-select" id="margin" title="Page margin">
+          <option value="10" selected>10mm margin</option>
+          <option value="0">No margin</option>
+          <option value="20">20mm margin</option>
+        </select>
+        <button class="nb-btn primary" id="export-btn" type="button" disabled>download PDF</button>
+        <button class="nb-btn danger" id="clear-btn" type="button" disabled>clear</button>
+        <span id="status" style="color:var(--muted);font-size:0.75rem;">0 images</span>
+      </div>
+      <a class="nb-link" href="/tools/">&lt;- tools</a>
+    </div>
+
+    <div class="nb-out" id="nb-out">
+      <div class="nb-empty">Drop <b>PNG / JPG / WebP</b> images anywhere in this window, or click <b>add images</b> to combine them into a single PDF. Everything runs locally in your browser.</div>
+    </div>
+  </main>
+
+  <script>
+    const THEMES = ["alley", "overpass", "fog", "meadow", "tempest"];
+    const FILES = ["1.jpg", "2.jpg", "3.jpg", "4.jpg", "5.jpg"];
+    const idx = Math.min(4, Math.max(0, Number(localStorage.getItem("atharva_theme_idx") || 3)));
+    document.body.dataset.theme = THEMES[idx];
+    document.getElementById("wall").style.backgroundImage = `url("/wallpapers/${FILES[idx]}")`;
+
+    const shell = document.getElementById("nb-shell");
+    const out = document.getElementById("nb-out");
+    const input = document.getElementById("img-in");
+    const exportBtn = document.getElementById("export-btn");
+    const clearBtn = document.getElementById("clear-btn");
+    const statusEl = document.getElementById("status");
+    const pageSizeEl = document.getElementById("page-size");
+    const orientEl = document.getElementById("orientation");
+    const marginEl = document.getElementById("margin");
+
+    let items = []; // { id, name, dataUrl, width, height }
+    let nextId = 1;
+
+    const readImageFile = (file) =>
+      new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error(`Failed to read ${file.name}`));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error(`Invalid image: ${file.name}`));
+          img.onload = () => {
+            // Normalize to JPEG/PNG canvas data URL so WebP/AVIF/GIF always work in jsPDF
+            const canvas = document.createElement("canvas");
+            canvas.width = img.naturalWidth;
+            canvas.height = img.naturalHeight;
+            const ctx = canvas.getContext("2d");
+            const isPng = file.type === "image/png";
+            if (!isPng) {
+              ctx.fillStyle = "#ffffff";
+              ctx.fillRect(0, 0, canvas.width, canvas.height);
+            }
+            ctx.drawImage(img, 0, 0);
+            const format = isPng ? "PNG" : "JPEG";
+            const dataUrl = canvas.toDataURL(isPng ? "image/png" : "image/jpeg", 0.92);
+            resolve({
+              id: nextId++,
+              name: file.name,
+              format,
+              dataUrl,
+              width: img.naturalWidth,
+              height: img.naturalHeight
+            });
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+
+    const render = () => {
+      const count = items.length;
+      statusEl.textContent = `${count} image${count === 1 ? "" : "s"}`;
+      exportBtn.disabled = count === 0;
+      clearBtn.disabled = count === 0;
+
+      if (count === 0) {
+        out.innerHTML = `<div class="nb-empty">Drop <b>PNG / JPG / WebP</b> images anywhere in this window, or click <b>add images</b> to combine them into a single PDF. Everything runs locally in your browser.</div>`;
+        return;
+      }
+
+      const grid = document.createElement("div");
+      grid.className = "grid";
+
+      items.forEach((item, i) => {
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+          <div class="thumb-wrap"><img src="${item.dataUrl}" alt="${item.name.replace(/"/g, "&quot;")}" /></div>
+          <div class="card-name" title="${item.name.replace(/"/g, "&quot;")}">${i + 1}. ${item.name}</div>
+          <div class="card-meta"><span>${item.width}×${item.height}</span><span>${item.format}</span></div>
+          <div class="card-actions">
+            <button type="button" data-act="up" ${i === 0 ? "disabled" : ""}>←</button>
+            <button type="button" data-act="down" ${i === items.length - 1 ? "disabled" : ""}>→</button>
+            <button type="button" data-act="del" class="del">×</button>
+          </div>
+        `;
+        card.querySelector('[data-act="up"]').addEventListener("click", () => {
+          if (i === 0) return;
+          [items[i - 1], items[i]] = [items[i], items[i - 1]];
+          render();
+        });
+        card.querySelector('[data-act="down"]').addEventListener("click", () => {
+          if (i === items.length - 1) return;
+          [items[i + 1], items[i]] = [items[i], items[i + 1]];
+          render();
+        });
+        card.querySelector('[data-act="del"]').addEventListener("click", () => {
+          items.splice(i, 1);
+          render();
+        });
+        grid.appendChild(card);
+      });
+
+      out.innerHTML = "";
+      out.appendChild(grid);
+    };
+
+    const addFiles = async (fileList) => {
+      const files = Array.from(fileList || []).filter((f) => f.type.startsWith("image/"));
+      if (!files.length) return;
+      statusEl.textContent = "loading...";
+      for (const f of files) {
+        try {
+          items.push(await readImageFile(f));
+        } catch (err) {
+          console.error(err);
+        }
+      }
+      render();
+    };
+
+    input.addEventListener("change", (e) => {
+      addFiles(e.target.files);
+      e.target.value = "";
+    });
+
+    clearBtn.addEventListener("click", () => {
+      items = [];
+      render();
+    });
+
+    exportBtn.addEventListener("click", () => {
+      if (!items.length || !window.jspdf?.jsPDF) return;
+      const { jsPDF } = window.jspdf;
+      const sizeMode = pageSizeEl.value;
+      const orientMode = orientEl.value;
+      const margin = Number(marginEl.value);
+
+      let doc = null;
+
+      items.forEach((item, i) => {
+        const isLandscape =
+          orientMode === "landscape" ||
+          (orientMode === "auto" && item.width > item.height);
+        const orientation = isLandscape ? "l" : "p";
+
+        if (sizeMode === "fit") {
+          const pxToMm = 0.264583;
+          const w = item.width * pxToMm;
+          const h = item.height * pxToMm;
+          if (i === 0) {
+            doc = new jsPDF({ orientation: w > h ? "l" : "p", unit: "mm", format: [w, h] });
+          } else {
+            doc.addPage([w, h], w > h ? "l" : "p");
+          }
+          doc.addImage(item.dataUrl, item.format, 0, 0, w, h, undefined, "FAST");
+          return;
+        }
+
+        if (i === 0) {
+          doc = new jsPDF({ orientation, unit: "mm", format: sizeMode });
+        } else {
+          doc.addPage(sizeMode, orientation);
+        }
+
+        const pageW = doc.internal.pageSize.getWidth();
+        const pageH = doc.internal.pageSize.getHeight();
+        const maxW = Math.max(10, pageW - margin * 2);
+        const maxH = Math.max(10, pageH - margin * 2);
+        const ratio = Math.min(maxW / item.width, maxH / item.height);
+        const drawW = item.width * ratio;
+        const drawH = item.height * ratio;
+        const x = (pageW - drawW) / 2;
+        const y = (pageH - drawH) / 2;
+
+        doc.addImage(item.dataUrl, item.format, x, y, drawW, drawH, undefined, "FAST");
+      });
+
+      const base = items.length === 1 ? items[0].name.replace(/\.[^.]+$/, "") : "images";
+      doc.save(`${base}.pdf`);
+    });
+
+    let dragDepth = 0;
+    const hasFiles = (e) => Array.from(e.dataTransfer?.types || []).includes("Files");
+
+    window.addEventListener("dragover", (e) => {
+      if (hasFiles(e)) e.preventDefault();
+    });
+    window.addEventListener("drop", (e) => {
+      if (hasFiles(e)) e.preventDefault();
+    });
+
+    shell.addEventListener("dragenter", (e) => {
+      if (!hasFiles(e)) return;
+      e.preventDefault();
+      dragDepth++;
+      shell.classList.add("dragover");
+    });
+    shell.addEventListener("dragover", (e) => {
+      if (!hasFiles(e)) return;
+      e.preventDefault();
+      e.dataTransfer.dropEffect = "copy";
+      shell.classList.add("dragover");
+    });
+    shell.addEventListener("dragleave", (e) => {
+      if (!hasFiles(e)) return;
+      dragDepth = Math.max(0, dragDepth - 1);
+      if (dragDepth === 0) shell.classList.remove("dragover");
+    });
+    shell.addEventListener("drop", (e) => {
+      if (!hasFiles(e)) return;
+      e.preventDefault();
+      dragDepth = 0;
+      shell.classList.remove("dragover");
+      addFiles(e.dataTransfer.files);
+    });
+  </script>
+  <script data-goatcounter="/pulse/hit"
+          data-goatcounter-settings='{"endpoint":"/pulse/hit"}'
+          src="/pulse/script.js"
+          async></script>
+</body>
+</html>
