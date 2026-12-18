@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Eligibility Test — atharva.software</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 1.5rem;
+      background: #0a0c10;
+      color: #e6edf3;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    main {
+      width: 100%;
+      max-width: 680px;
+      padding: 2rem;
+      border: 1px solid #21262d;
+      border-radius: 12px;
+      background: #11151c;
+    }
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+      font-size: 0.9rem;
+    }
+    .prompt { color: #3fb950; }
+    .back { color: #58a6ff; text-decoration: none; }
+    .back:hover { text-decoration: underline; }
+    h1 { font-size: 1.5rem; margin-bottom: 1.5rem; color: #f0f6fc; }
+    .status { color: #8b949e; font-size: 0.9rem; }
+    .section { margin-bottom: 1.5rem; }
+    .section:last-child { margin-bottom: 0; }
+    h2 {
+      font-size: 0.95rem;
+      color: #8b949e;
+      margin-bottom: 0.75rem;
+      border-bottom: 1px solid #21262d;
+      padding-bottom: 0.35rem;
+    }
+    .links { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+    .links a {
+      color: #58a6ff;
+      text-decoration: none;
+      border: 1px solid #30363d;
+      padding: 0.45rem 0.9rem;
+      border-radius: 6px;
+      font-size: 0.9rem;
+    }
+    .links a:hover { border-color: #58a6ff; background: #161b22; }
+
+    @media (max-width: 640px) {
+      body {
+        padding: 0.75rem;
+        min-height: 100dvh;
+      }
+      main {
+        padding: 1.25rem 1rem;
+      }
+      .top-bar {
+        flex-wrap: wrap;
+        gap: 0.5rem;
+      }
+      .back {
+        padding: 0.4rem 0.7rem;
+        border: 1px solid #30363d;
+        border-radius: 6px;
+        min-height: 38px;
+        display: inline-flex;
+        align-items: center;
+      }
+      .links {
+        gap: 0.6rem;
+      }
+      .links a {
+        flex: 1 1 auto;
+        text-align: center;
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0.6rem 0.9rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="top-bar">
+      <span class="prompt">root@atharva:~/Eligibility$ tree</span>
+      <a class="back" href="/">← cd ~</a>
+    </div>
+    <h1>Eligibility Test</h1>
+    <div id="tree" class="status">Loading files...</div>
+  </main>
+
+  <script>
+    const REPO = "AtharvaDevCode/root-atharva";
+    const BRANCH = "main";
+    const ROOT_DIR = "Eligibility/";
+    const treeEl = document.getElementById("tree");
+
+    async function loadFiles() {
+      const cacheKey = "eligibility_tree_v2";
+      let items;
+
+      try {
+        const res = await fetch(
+          `https://api.github.com/repos/${REPO}/git/trees/${BRANCH}?recursive=1`
+        );
+        if (!res.ok) throw new Error(`GitHub API ${res.status}`);
+        const data = await res.json();
+        items = data.tree;
+        sessionStorage.setItem(cacheKey, JSON.stringify(items));
+      } catch (err) {
+        const cached = sessionStorage.getItem(cacheKey);
+        if (cached) {
+          items = JSON.parse(cached);
+        } else {
+          treeEl.textContent = `Error loading directory: ${err.message}`;
+          return;
+        }
+      }
+
+      const pages = items.filter((item) => {
+        if (item.type !== "blob" || !item.path.startsWith(ROOT_DIR)) return false;
+        const lower = item.path.toLowerCase();
+        if (lower.includes("/files/") || lower.includes("/schemas/")) return false;
+        return lower.endsWith(".md") || lower.endsWith(".html");
+      });
+
+      if (!pages.length) {
+        treeEl.textContent = "No .md or .html files found in Eligibility/.";
+        return;
+      }
+
+      const groups = {};
+      for (const file of pages) {
+        const rel = file.path.slice(ROOT_DIR.length);
+        const lastSlash = rel.lastIndexOf("/");
+        const dir = lastSlash === -1 ? "./" : rel.slice(0, lastSlash + 1);
+        const name = lastSlash === -1 ? rel : rel.slice(lastSlash + 1);
+
+        if (!groups[dir]) groups[dir] = [];
+        groups[dir].push({ name, path: file.path });
+      }
+
+      treeEl.innerHTML = "";
+      treeEl.classList.remove("status");
+
+      Object.keys(groups)
+        .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
+        .forEach((dir) => {
+          const section = document.createElement("div");
+          section.className = "section";
+
+          const heading = document.createElement("h2");
+          heading.textContent = dir;
+          section.appendChild(heading);
+
+          const links = document.createElement("div");
+          links.className = "links";
+
+          groups[dir]
+            .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }))
+            .forEach(({ name, path }) => {
+              const a = document.createElement("a");
+              if (name.toLowerCase().endsWith(".html")) {
+                a.href = "/" + encodeURI(path);
+              } else {
+                a.href = `/read.html?file=${encodeURIComponent(path)}`;
+              }
+              a.textContent = name;
+              links.appendChild(a);
+            });
+
+          section.appendChild(links);
+          treeEl.appendChild(section);
+        });
+    }
+
+    loadFiles();
+  </script>
+</body>
+</html>
