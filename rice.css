@@ -1154,12 +1154,14 @@ body.rain-on #rain-canvas {
   }
 
   .rofi-quote {
-    font-size: 0.72rem;
+    font-size: 0.74rem;
+    line-height: 1.35;
     color: var(--muted);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    max-width: 72%;
+    max-width: 74%;
+    cursor: pointer;
   }
 
   .rofi-cal-lbl {

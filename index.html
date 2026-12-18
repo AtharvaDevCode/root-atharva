@@ -4,12 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>atharva@arch</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="alternate icon" href="/favicon.ico" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/rice.css" />
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-  <link rel="alternate icon" href="/favicon.ico" />
 </head>
 <body class="rain-on" data-theme="meadow">
   <div class="wallpaper" id="wall"></div>
@@ -253,7 +253,7 @@
     </div>
 
     <div class="rofi-foot">
-      <div class="rofi-quote" id="rofi-quote">Whatever you do in this life, it’s not legendary unless your friends are there to see it.</div>
+      <div class="rofi-quote" id="rofi-quote" title="Tap for next short quote">Whatever you do in this life, it’s not legendary unless your friends are there to see it.</div>
       <div class="rofi-cal-lbl" id="rofi-cal-lbl">---</div>
     </div>
   </section>
@@ -897,33 +897,53 @@
     tick();
     setInterval(tick, 1000);
 
-    // Quotes DB
-    let quotes = [], qi = 0;
+    // Quotes DB (filtered short pool for Android Rofi footer)
+    const MOBILE_QUOTE_MAX_CHARS = 95;
+    let quotes = [], mobileQuotes = [], qi = 0, mqi = 0;
     const qText = document.getElementById("q-text");
     const qSrc = document.getElementById("q-src");
     const rofiQuote = document.getElementById("rofi-quote");
+    const isMobileLauncher = () => window.matchMedia("(max-width: 900px)").matches;
+
     const showQuote = () => {
       const q = quotes[qi];
       if (!q) return;
       qText.textContent = q.text;
       qSrc.textContent = `- ${q.source || "notes"}`;
-      if (rofiQuote) rofiQuote.textContent = q.text;
+      const pool = mobileQuotes.length ? mobileQuotes : quotes;
+      const mq = pool[mqi % pool.length];
+      if (rofiQuote && mq) rofiQuote.textContent = mq.text;
     };
+
+    const nextQuote = () => {
+      if (!quotes.length) return;
+      qi = (qi + 1) % quotes.length;
+      const pool = mobileQuotes.length ? mobileQuotes : quotes;
+      mqi = (mqi + 1) % pool.length;
+      showQuote();
+    };
+
     fetch("/data/quotes.json")
       .then((r) => (r.ok ? r.json() : []))
       .then((d) => {
-        if (Array.isArray(d) && d.length) {
-          quotes = d;
-          if (telQuotes) telQuotes.textContent = String(quotes.length);
-          qi = Math.floor(Math.random() * quotes.length);
-          showQuote();
-        }
+        if (!Array.isArray(d) || !d.length) return;
+        quotes = d;
+        const shortPool = d.filter((q) => {
+          const t = (q?.text || "").trim();
+          return t.length > 0 && t.length <= MOBILE_QUOTE_MAX_CHARS && !t.includes("\n");
+        });
+        mobileQuotes = shortPool.length ? shortPool : d;
+        if (telQuotes) telQuotes.textContent = String(quotes.length);
+        qi = Math.floor(Math.random() * quotes.length);
+        mqi = Math.floor(Math.random() * mobileQuotes.length);
+        showQuote();
       })
       .catch(() => {});
-    document.getElementById("quote-box").addEventListener("click", () => {
-      if (!quotes.length) return;
-      qi = (qi + 1) % quotes.length;
-      showQuote();
+
+    document.getElementById("quote-box").addEventListener("click", nextQuote);
+    rofiQuote?.addEventListener("click", () => {
+      if (!isMobileLauncher()) return;
+      nextQuote();
     });
 
     // Rain canvas + toggle
