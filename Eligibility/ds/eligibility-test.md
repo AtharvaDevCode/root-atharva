@@ -8,7 +8,6 @@ Creation date: "2026-12-16T21:12:03Z"
 Created by:
     - Atharva
 Links:
-    - files\eligibility_ds.pdf
     - files\eligibility_ds.ipynb
     - files\graph.png
 Emoji: "\U0001F31F"
