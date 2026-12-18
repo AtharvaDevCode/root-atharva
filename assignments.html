@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>run: Eligibility — atharva@arch</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/rice.css" />
+  <style>
+    .rofi-page {
+      position: fixed;
+      inset: 52px 22px 22px 22px;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 1.5rem 1.6rem;
+      border: 1px solid var(--line);
+      background: var(--win-focus);
+      backdrop-filter: blur(12px) saturate(125%);
+      -webkit-backdrop-filter: blur(12px) saturate(125%);
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.65);
+    }
+
+    .rofi-stage {
+      margin: auto;
+      width: 100%;
+      max-width: 560px;
+      max-height: calc(100% - 56px);
+      overflow-y: auto;
+      padding-right: 0.25rem;
+    }
+
+    .rofi-cmd {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      font-size: 0.92rem;
+      color: var(--fg);
+      margin-bottom: 0.95rem;
+    }
+
+    .rofi-cmd b {
+      color: var(--green);
+      font-weight: 700;
+    }
+
+    .rofi-back {
+      color: var(--cyan);
+      text-decoration: none;
+      font-size: 0.76rem;
+      padding: 0.2rem 0.5rem;
+      border: 1px solid var(--line);
+      background: rgba(10, 15, 19, 0.35);
+    }
+
+    .rofi-back:hover {
+      background: var(--status-cream);
+      color: #141a1e;
+      text-shadow: none;
+    }
+
+    .rofi-group {
+      margin-bottom: 1rem;
+    }
+
+    .rofi-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .rofi-dir {
+      font-size: 0.72rem;
+      color: var(--muted);
+      padding: 0.25rem 0.7rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      margin-bottom: 0.2rem;
+    }
+
+    .rofi-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 0.14rem;
+    }
+
+    .rofi-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.56rem 0.75rem;
+      font-size: 0.9rem;
+      color: var(--fg);
+      text-decoration: none;
+      background: transparent;
+      border: 0;
+      cursor: pointer;
+    }
+
+    .rofi-row:hover,
+    .rofi-row.selected,
+    .rofi-row:focus-visible {
+      background: var(--status-cream);
+      color: #141a1e;
+      font-weight: 700;
+      text-shadow: none;
+      outline: none;
+    }
+
+    .rofi-row span:last-child {
+      font-size: 0.72rem;
+      opacity: 0.75;
+      flex-shrink: 0;
+    }
+
+    .rofi-status {
+      padding: 0.6rem 0.75rem;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .rofi-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding-top: 0.85rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.16);
+      font-size: 0.74rem;
+    }
+
+    .rofi-path {
+      color: var(--muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .rofi-meta {
+      color: var(--cyan);
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 900px) {
+      .rofi-page {
+        inset: 56px 14px 14px 14px;
+        padding: 1.25rem 1.05rem;
+      }
+      .rofi-row {
+        min-height: 46px;
+      }
+    }
+  </style>
+</head>
+<body class="rain-on" data-theme="meadow">
+  <div class="wallpaper" id="wall"></div>
+  <canvas id="rain-canvas" aria-hidden="true"></canvas>
+
+  <header class="waybar">
+    <div class="wb-left">
+      <span id="clock">--:--</span>
+      <span id="date" style="color:var(--muted);">---</span>
+    </div>
+    <div class="wb-right">
+      <button class="wb-btn on" id="rain-btn" type="button" aria-pressed="true">rain:on</button>
+      <button class="wb-btn" id="next-wall" type="button" title="Cycle theme" aria-label="Cycle theme">
+        <span class="theme-dot" id="theme-dot" aria-hidden="true"></span>
+        <svg class="ico-refresh" id="ico-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+          <path d="M21 12a9 9 0 0 0-15.5-6.36L3 8" />
+          <path d="M3 3v5h5" />
+          <path d="M3 12a9 9 0 0 0 15.5 6.36L21 16" />
+          <path d="M21 21v-5h-5" />
+        </svg>
+      </button>
+      <a class="wb-link" href="/">desk</a>
+      <a class="wb-link" href="/tools/">tools</a>
+      <a class="wb-link" href="/linux.html">shell</a>
+    </div>
+  </header>
+
+  <main class="rofi-page" aria-label="Eligibility launcher">
+    <div class="rofi-stage">
+      <div class="rofi-cmd">
+        <span><b>run:</b> Eligibility</span>
+        <a class="rofi-back" href="/">&lt;- cd ~</a>
+      </div>
+      <div id="tree" class="rofi-status">loading files...</div>
+    </div>
+
+    <div class="rofi-bar">
+      <div class="rofi-path" id="rofi-path">~/Eligibility</div>
+      <div class="rofi-meta" id="rofi-count">0 items</div>
+    </div>
+  </main>
+
+  <script>
+    const THEMES = [
+      { file: "1.jpg", name: "alley", swatches: ["#1a1714", "#f07d6c", "#e7b869", "#f09d63", "#9ee4c6"] },
+      { file: "2.jpg", name: "overpass", swatches: ["#222d36", "#d99d96", "#a6d1c6", "#dfb08c", "#93c5d8"] },
+      { file: "3.jpg", name: "fog", swatches: ["#14242e", "#e37d6b", "#8fd3c4", "#e49576", "#7cc4dc"] },
+      { file: "4.jpg", name: "meadow", swatches: ["#253a45", "#ef9ca8", "#a8d59e", "#f0c28b", "#9bd6e8"] },
+      { file: "5.jpg", name: "tempest", swatches: ["#1d2226", "#d97a63", "#c9a788", "#df8e68", "#a8c0cf"] }
+    ];
+    const STORAGE_IDX = "atharva_theme_idx";
+    const STORAGE_TS = "atharva_theme_ts";
+    const wallEl = document.getElementById("wall");
+    const themeDot = document.getElementById("theme-dot");
+    const refreshIco = document.getElementById("ico-refresh");
+
+    let themeIndex = Number(localStorage.getItem(STORAGE_IDX));
+    if (!Number.isInteger(themeIndex) || themeIndex < 0 || themeIndex >= THEMES.length) themeIndex = 3;
+
+    const applyTheme = (idx, resetTimer = false) => {
+      themeIndex = ((idx % THEMES.length) + THEMES.length) % THEMES.length;
+      const t = THEMES[themeIndex];
+      document.body.dataset.theme = t.name;
+      wallEl.style.backgroundImage = `url("/wallpapers/${t.file}")`;
+      localStorage.setItem(STORAGE_IDX, String(themeIndex));
+      if (resetTimer) localStorage.setItem(STORAGE_TS, String(Date.now()));
+      if (themeDot) themeDot.style.background = t.swatches[t.swatches.length - 1];
+    };
+    applyTheme(themeIndex, false);
+
+    document.getElementById("next-wall")?.addEventListener("click", () => {
+      if (refreshIco) {
+        refreshIco.classList.remove("spinning");
+        void refreshIco.offsetWidth;
+        refreshIco.classList.add("spinning");
+      }
+      applyTheme(themeIndex + 1, true);
+    });
+
+    const clockEl = document.getElementById("clock");
+    const dateEl = document.getElementById("date");
+    const pad2 = (n) => String(n).padStart(2, "0");
+    const tick = () => {
+      const d = new Date();
+      clockEl.textContent = `${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+      dateEl.textContent = d.toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" });
+    };
+    tick();
+    setInterval(tick, 1000);
+
+    const rainCanvas = document.getElementById("rain-canvas");
+    const rainCtx = rainCanvas.getContext("2d");
+    const rainBtn = document.getElementById("rain-btn");
+    let rainEnabled = localStorage.getItem("atharva_rain") !== "0";
+    let drops = [], rainRaf = 0;
+
+    const resizeRain = () => {
+      rainCanvas.width = window.innerWidth;
+      rainCanvas.height = window.innerHeight;
+      const cols = Math.max(24, Math.floor(rainCanvas.width / 22));
+      drops = Array.from({ length: cols }, () => ({
+        x: Math.random() * rainCanvas.width,
+        y: Math.random() * rainCanvas.height,
+        len: 10 + Math.random() * 18,
+        speed: 4 + Math.random() * 6
+      }));
+    };
+    const stepRain = () => {
+      if (!rainEnabled) { rainRaf = 0; return; }
+      rainCtx.clearRect(0, 0, rainCanvas.width, rainCanvas.height);
+      rainCtx.strokeStyle = "rgba(180, 214, 232, 0.55)";
+      rainCtx.lineWidth = 1;
+      for (const d of drops) {
+        rainCtx.beginPath();
+        rainCtx.moveTo(d.x, d.y);
+        rainCtx.lineTo(d.x - d.len * 0.14, d.y + d.len);
+        rainCtx.stroke();
+        d.y += d.speed; d.x -= d.speed * 0.14;
+        if (d.y > rainCanvas.height) { d.y = -d.len; d.x = Math.random() * (rainCanvas.width + 80); }
+      }
+      rainRaf = requestAnimationFrame(stepRain);
+    };
+    const syncRain = () => {
+      document.body.classList.toggle("rain-on", rainEnabled);
+      rainBtn.classList.toggle("on", rainEnabled);
+      rainBtn.setAttribute("aria-pressed", String(rainEnabled));
+      rainBtn.textContent = rainEnabled ? "rain:on" : "rain:off";
+      localStorage.setItem("atharva_rain", rainEnabled ? "1" : "0");
+      if (rainEnabled && !rainRaf) rainRaf = requestAnimationFrame(stepRain);
+      else if (!rainEnabled) rainCtx.clearRect(0, 0, rainCanvas.width, rainCanvas.height);
+    };
+    rainBtn.addEventListener("click", () => { rainEnabled = !rainEnabled; syncRain(); });
+    window.addEventListener("resize", resizeRain);
+    resizeRain();
+    syncRain();
+
+    const REPO = "AtharvaDevCode/root-atharva";
+    const BRANCH = "main";
+    const ROOT_DIR = "Eligibility/";
+    const treeEl = document.getElementById("tree");
+    const countEl = document.getElementById("rofi-count");
+    const pathEl = document.getElementById("rofi-path");
+
+    const bindRofiNav = () => {
+      const rows = [...document.querySelectorAll(".rofi-row")];
+      if (!rows.length) return;
+      let idx = 0;
+
+      const selectRow = (next) => {
+        idx = ((next % rows.length) + rows.length) % rows.length;
+        rows.forEach((r, i) => r.classList.toggle("selected", i === idx));
+        const active = rows[idx];
+        if (pathEl) pathEl.textContent = active.dataset.path || "~/Eligibility";
+        active.scrollIntoView({ block: "nearest" });
+      };
+
+      selectRow(0);
+      rows.forEach((r, i) => {
+        r.addEventListener("pointerenter", () => selectRow(i));
+        r.addEventListener("pointerdown", () => selectRow(i));
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowDown" || e.key === "j") {
+          e.preventDefault();
+          selectRow(idx + 1);
+        } else if (e.key === "ArrowUp" || e.key === "k") {
+          e.preventDefault();
+          selectRow(idx - 1);
+        } else if (e.key === "Enter" && document.activeElement?.tagName !== "A") {
+          rows[idx]?.click();
+        }
+      });
+    };
+
+    async function loadFiles() {
+      const cacheKey = "eligibility_tree_v2";
+      let items;
+
+      try {
+        const res = await fetch(
+          `https://api.github.com/repos/${REPO}/git/trees/${BRANCH}?recursive=1`
+        );
+        if (!res.ok) throw new Error(`GitHub API ${res.status}`);
+        const data = await res.json();
+        items = data.tree;
+        sessionStorage.setItem(cacheKey, JSON.stringify(items));
+      } catch (err) {
+        const cached = sessionStorage.getItem(cacheKey);
+        if (cached) {
+          items = JSON.parse(cached);
+        } else {
+          treeEl.textContent = `error loading directory: ${err.message}`;
+          return;
+        }
+      }
+
+      const pages = items.filter((item) => {
+        if (item.type !== "blob" || !item.path.startsWith(ROOT_DIR)) return false;
+        const lower = item.path.toLowerCase();
+        if (lower.includes("/files/") || lower.includes("/schemas/")) return false;
+        return lower.endsWith(".md") || lower.endsWith(".html");
+      });
+
+      if (countEl) countEl.textContent = `${pages.length} items`;
+
+      if (!pages.length) {
+        treeEl.textContent = "no .md or .html files found in Eligibility/.";
+        return;
+      }
+
+      const groups = {};
+      for (const file of pages) {
+        const rel = file.path.slice(ROOT_DIR.length);
+        const lastSlash = rel.lastIndexOf("/");
+        const dir = lastSlash === -1 ? "./" : rel.slice(0, lastSlash + 1);
+        const name = lastSlash === -1 ? rel : rel.slice(lastSlash + 1);
+
+        if (!groups[dir]) groups[dir] = [];
+        groups[dir].push({ name, path: file.path });
+      }
+
+      treeEl.innerHTML = "";
+      treeEl.classList.remove("rofi-status");
+
+      Object.keys(groups)
+        .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
+        .forEach((dir) => {
+          const group = document.createElement("div");
+          group.className = "rofi-group";
+
+          const heading = document.createElement("div");
+          heading.className = "rofi-dir";
+          heading.textContent = dir;
+          group.appendChild(heading);
+
+          const rows = document.createElement("div");
+          rows.className = "rofi-rows";
+
+          groups[dir]
+            .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }))
+            .forEach(({ name, path }) => {
+              const isHtml = name.toLowerCase().endsWith(".html");
+              const a = document.createElement("a");
+              a.className = "rofi-row";
+              a.dataset.path = `~/${path}`;
+              a.href = isHtml
+                ? "/" + encodeURI(path)
+                : `/read.html?file=${encodeURIComponent(path)}`;
+              a.innerHTML = `<span>${name}</span><span>${isHtml ? "html" : "md"}</span>`;
+              rows.appendChild(a);
+            });
+
+          group.appendChild(rows);
+          treeEl.appendChild(group);
+        });
+
+      bindRofiNav();
+    }
+
+    loadFiles();
+  </script>
+</body>
+</html>

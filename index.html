@@ -3,75 +3,1354 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>root@atharva — atharva.software</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      min-height: 100vh;
-      display: grid;
-      place-items: center;
-      padding: 1.5rem;
-      background: #0a0c10;
-      color: #e6edf3;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    }
-    main {
-      width: 100%;
-      max-width: 540px;
-      padding: 2rem;
-      border: 1px solid #21262d;
-      border-radius: 12px;
-      background: rgba(17, 21, 28, 0.9);
-      backdrop-filter: blur(4px);
-    }
-    .prompt { color: #3fb950; font-size: 0.9rem; margin-bottom: 1rem; }
-    h1 { font-size: 1.5rem; margin-bottom: 0.5rem; color: #f0f6fc; }
-    p { color: #8b949e; line-height: 1.6; margin-bottom: 1.5rem; }
-    .links { display: flex; gap: 1rem; flex-wrap: wrap; }
-    a {
-      color: #58a6ff;
-      text-decoration: none;
-      border: 1px solid #30363d;
-      padding: 0.45rem 0.9rem;
-      border-radius: 6px;
-      font-size: 0.9rem;
-    }
-    a:hover { border-color: #58a6ff; background: #161b22; }
-
-    @media (max-width: 640px) {
-      body {
-        padding: 0.75rem;
-        min-height: 100dvh;
-      }
-      main {
-        padding: 1.25rem 1rem;
-      }
-      .links {
-        gap: 0.6rem;
-      }
-      .links a {
-        flex: 1 1 auto;
-        text-align: center;
-        min-height: 44px;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        padding: 0.6rem 0.9rem;
-      }
-    }
-  </style>
+  <title>atharva@arch</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/rice.css" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="alternate icon" href="/favicon.ico" />
 </head>
-<body>
-  <main>
-    <div class="prompt">root@atharva:~$ status --online</div>
-    <h1>atharva.software</h1>
-    <p>Root directory for my software, experiments, and projects on the web.</p>
-    <div class="links">
-      <a href="https://github.com/AtharvaDevCode" target="_blank" rel="noreferrer">GitHub</a>
-      <a href="https://github.com/AtharvaDevCode/root-atharva" target="_blank" rel="noreferrer">Source</a>
-      <a href="/eligibility.html">Eligibility Test</a>
+<body class="rain-on" data-theme="meadow">
+  <div class="wallpaper" id="wall"></div>
+  <canvas id="rain-canvas" aria-hidden="true"></canvas>
+
+  <header class="waybar">
+    <div class="wb-left">
+      <span id="clock">--:--</span>
+      <span id="date" style="color:var(--muted);">---</span>
+      <nav class="ws-list" aria-label="Workspaces">
+        <button class="ws active" type="button" data-ws="1">1</button>
+        <button class="ws" type="button" data-ws="2">2</button>
+        <button class="ws" type="button" data-ws="3">3</button>
+        <button class="ws" type="button" data-ws="4">4</button>
+      </nav>
     </div>
+    <div class="wb-right">
+      <button class="wb-btn on" id="rain-btn" type="button" aria-pressed="true">rain:on</button>
+      <button class="wb-btn" id="next-wall" type="button" title="Cycle theme" aria-label="Cycle theme">
+        <span class="theme-dot" id="theme-dot" aria-hidden="true"></span>
+        <svg class="ico-refresh" id="ico-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+          <path d="M21 12a9 9 0 0 0-15.5-6.36L3 8" />
+          <path d="M3 3v5h5" />
+          <path d="M3 12a9 9 0 0 0 15.5 6.36L21 16" />
+          <path d="M21 21v-5h-5" />
+        </svg>
+      </button>
+      <a class="wb-link" href="/tools/">tools</a>
+      <a class="wb-link" href="/assignments.html">assignments</a>
+      <a class="wb-link" href="/linux.html">shell</a>
+    </div>
+  </header>
+
+  <main class="desktop">
+    <!-- WS 1: Desk -->
+    <section class="ws-panel ws-1 active" data-ws-panel="1">
+      <div class="left-stack">
+        <article class="win" id="win-quote">
+          <div class="quote-compact" id="quote-box" title="Click for next quote">
+            <div class="q-text" id="q-text">Whatever you do in this life, it’s not legendary unless your friends are there to see it.</div>
+            <div class="q-src" id="q-src">- HIMYM</div>
+          </div>
+        </article>
+
+        <article class="win" id="win-weather">
+          <div class="weather-card" id="weather-box" title="Click to refresh weather">
+            <div class="weather-icon" id="weather-icon" aria-hidden="true"></div>
+            <div class="weather-meta">
+              <div class="weather-top">
+                <span class="weather-temp" id="weather-temp">--°C</span>
+                <span class="weather-loc" id="weather-loc">locating...</span>
+              </div>
+              <div class="weather-adv" id="weather-adv">Checking sky &amp; wind...</div>
+              <div class="weather-sub" id="weather-sub">wind -- · precip --</div>
+            </div>
+          </div>
+        </article>
+
+        <article class="win focused" id="win-fetch">
+          <div class="win-body">
+            <div class="fetch-term" id="term-box-1">
+              <div id="fetch-slot-1"></div>
+              <div class="pulse-strip">
+                <span>md: <b id="pulse-md">0</b></span>
+                <span>notes: <b id="pulse-notes">0</b></span>
+                <span><a href="/assignments.html" style="color:inherit;text-decoration:none;">archive ↗</a></span>
+              </div>
+              <div class="term-log" id="term-log-1"></div>
+              <form class="term-row" id="term-form-1" autocomplete="off">
+                <span class="ps1" id="ps1-1">atharva@arch:~$</span>
+                <input class="term-input" id="term-input-1" type="text" autocapitalize="none" spellcheck="false" placeholder="help" />
+              </form>
+            </div>
+          </div>
+          <div class="statusline">
+            <div class="sl-left"><span class="sl-mode">SHELL</span><span class="sl-seg" id="cwd-lbl-1">~</span></div>
+            <div class="sl-right"><span class="sl-pos">ws:1</span></div>
+          </div>
+        </article>
+      </div>
+
+      <div class="right-stack">
+        <article class="win" id="win-clock">
+          <div class="win-body">
+            <div class="clock-cal-wrap">
+              <div class="clock-box">
+                <div class="tty-clock" id="tty-clock-1" aria-label="Clock"></div>
+                <div class="pixel-date" id="pixel-date">---</div>
+              </div>
+              <div class="cal-box" id="cal-1"></div>
+            </div>
+          </div>
+          <div class="statusline">
+            <div class="sl-left"><span class="sl-mode">CAL</span><span class="sl-seg" id="cal-lbl-1">---</span></div>
+            <div class="sl-right"><span class="sl-pos">tty</span></div>
+          </div>
+        </article>
+
+        <article class="win" id="win-util">
+          <div class="win-body">
+            <div class="panel-tabs">
+              <button class="tab-btn active" type="button" data-utab="links">links</button>
+              <button class="tab-btn" type="button" data-utab="assignments" id="tab-md-btn">assignments.md (0)</button>
+              <button class="tab-btn" type="button" data-utab="notes" id="tab-notes-btn">notes (0)</button>
+            </div>
+
+            <div class="utab-pane" id="utab-links">
+              <div class="rofi-filter-row">
+                <span>dmenu&gt;</span>
+                <input class="rofi-filter" id="link-filter" type="text" autocomplete="off" spellcheck="false" placeholder="filter tools / routes..." />
+                <div class="rofi-recent" id="recent-link">last: none</div>
+              </div>
+
+              <div id="quick-slot-1"></div>
+
+              <div class="util-footer-grid">
+                <div class="util-box">
+                  <div class="util-box-title">
+                    <span>session telemetry</span>
+                    <span id="tel-theme">meadow</span>
+                  </div>
+                  <div class="util-kv">
+                    <div>cache: <b id="tel-cache">--</b></div>
+                    <div>scratch: <b id="tel-scratch">0B</b></div>
+                    <div>quotes: <b id="tel-quotes">0</b></div>
+                    <div>staged: <b id="tel-staged">0</b></div>
+                  </div>
+                </div>
+
+                <div class="util-box">
+                  <div class="util-box-title">
+                    <span>focus</span>
+                    <span id="pomo-mode">25m</span>
+                  </div>
+                  <div class="pomo-row">
+                    <span class="pomo-time" id="pomo-time">25:00</span>
+                    <div class="pomo-btns">
+                      <button class="mini-btn" type="button" id="pomo-toggle">start</button>
+                      <button class="mini-btn" type="button" id="pomo-reset">rst</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="utab-pane" id="utab-assignments" style="display:none;">
+              <div class="md-list" id="md-files"></div>
+            </div>
+
+            <div class="utab-pane" id="utab-notes" style="display:none;">
+              <div class="notes-drop">
+                <span>notes staged locally (separate from assignments)</span>
+                <label class="tab-btn" style="cursor:pointer;">
+                  upload <input id="notes-upload" type="file" multiple hidden />
+                </label>
+              </div>
+              <div class="notes-queue" id="notes-queue"></div>
+              <textarea class="nvim-area" id="nvim-area-1" spellcheck="false" placeholder="# quick scratch notes"></textarea>
+            </div>
+          </div>
+          <div class="statusline">
+            <div class="sl-left"><span class="sl-mode" id="util-mode">ROFI</span><span class="sl-seg" id="util-file">~/tools</span></div>
+            <div class="sl-right"><span class="sl-pos" id="util-pomo">25:00</span></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- WS 2: Full Scratchpad -->
+    <section class="ws-panel ws-2" data-ws-panel="2">
+      <article class="win focused">
+        <div class="win-body" style="padding:0.9rem 1.1rem;">
+          <textarea class="nvim-area" id="nvim-area-2" spellcheck="false" placeholder="# full scratchpad"></textarea>
+        </div>
+        <div class="statusline">
+          <div class="sl-left"><span class="sl-mode">INSERT</span><span class="sl-seg">scratch.md</span></div>
+          <div class="sl-right"><span class="sl-pos">ws:2</span></div>
+        </div>
+      </article>
+    </section>
+
+    <!-- WS 3: Tools Launcher -->
+    <section class="ws-panel ws-3" data-ws-panel="3">
+      <article class="win focused">
+        <div class="win-body" id="quick-slot-3"></div>
+        <div class="statusline">
+          <div class="sl-left"><span class="sl-mode">ROFI</span><span class="sl-seg">~/tools + ~/Eligibility</span></div>
+          <div class="sl-right"><span class="sl-pos">ws:3</span></div>
+        </div>
+      </article>
+    </section>
+
+    <!-- WS 4: System Shell + Calendar -->
+    <section class="ws-panel ws-4" data-ws-panel="4">
+      <article class="win focused">
+        <div class="win-body">
+          <div class="fetch-term" id="term-box-4">
+            <div id="fetch-slot-4"></div>
+            <div class="term-log" id="term-log-4"></div>
+            <form class="term-row" id="term-form-4" autocomplete="off">
+              <span class="ps1" id="ps1-4">atharva@arch:~$</span>
+              <input class="term-input" id="term-input-4" type="text" autocapitalize="none" spellcheck="false" placeholder="help" />
+            </form>
+          </div>
+        </div>
+        <div class="statusline">
+          <div class="sl-left"><span class="sl-mode">SYS</span><span class="sl-seg" id="cwd-lbl-4">~</span></div>
+          <div class="sl-right"><span class="sl-pos">ws:4</span></div>
+        </div>
+      </article>
+      <article class="win">
+        <div class="win-body">
+          <div class="clock-cal-wrap">
+            <div class="clock-box">
+              <div class="tty-clock" id="tty-clock-4" aria-label="Clock"></div>
+              <div class="pixel-date" id="pixel-date-4">---</div>
+            </div>
+            <div class="cal-box" id="cal-4"></div>
+          </div>
+        </div>
+        <div class="statusline">
+          <div class="sl-left"><span class="sl-mode">CAL</span><span class="sl-seg" id="cal-lbl-4">---</span></div>
+          <div class="sl-right"><span class="sl-pos">ws:4</span></div>
+        </div>
+      </article>
+    </section>
   </main>
-  <script src="/matrix.js" defer></script>
+
+  <!-- Android / Mobile Rofi Launcher -->
+  <section class="android-rofi" id="android-rofi" aria-label="Launcher">
+    <div class="rofi-center">
+      <div class="rofi-prompt">run:</div>
+      <div class="rofi-list" id="rofi-list">
+        <a class="rofi-item selected" href="/tools/ipynb-pdf.html">ipynb-to-pdf <span>tool</span></a>
+        <a class="rofi-item" href="/tools/">converters <span>dir</span></a>
+        <a class="rofi-item" href="/assignments.html">assignments <span>md</span></a>
+        <a class="rofi-item" href="/linux.html">linux-tty <span>shell</span></a>
+        <button class="rofi-item" type="button" id="rofi-wall">theme-next <span id="rofi-wall-lbl">meadow</span></button>
+        <button class="rofi-item" type="button" id="rofi-rain">rain <span id="rofi-rain-lbl">on</span></button>
+      </div>
+    </div>
+
+    <div class="rofi-foot">
+      <div class="rofi-quote" id="rofi-quote">Whatever you do in this life, it’s not legendary unless your friends are there to see it.</div>
+      <div class="rofi-cal-lbl" id="rofi-cal-lbl">---</div>
+    </div>
+  </section>
+
+  <script>
+    const THEMES = [
+      { file: "1.jpg", name: "alley", swatches: ["#1a1714", "#f07d6c", "#e7b869", "#f09d63", "#9ee4c6"] },
+      { file: "2.jpg", name: "overpass", swatches: ["#222d36", "#d99d96", "#a6d1c6", "#dfb08c", "#93c5d8"] },
+      { file: "3.jpg", name: "fog", swatches: ["#14242e", "#e37d6b", "#8fd3c4", "#e49576", "#7cc4dc"] },
+      { file: "4.jpg", name: "meadow", swatches: ["#253a45", "#ef9ca8", "#a8d59e", "#f0c28b", "#9bd6e8"] },
+      { file: "5.jpg", name: "tempest", swatches: ["#1d2226", "#d97a63", "#c9a788", "#df8e68", "#a8c0cf"] }
+    ];
+
+    const CYCLE_MS = 3 * 60 * 60 * 1000;
+    const STORAGE_IDX = "atharva_theme_idx";
+    const STORAGE_TS = "atharva_theme_ts";
+    const RECENT_LINK_KEY = "atharva_recent_link_v1";
+    const WEATHER_CACHE_KEY = "atharva_weather_cache_v1";
+    const NOTES_KEY = "atharva_notes_uploads_v1";
+
+    const wallEl = document.getElementById("wall");
+    const rofiWallLbl = document.getElementById("rofi-wall-lbl");
+    const themeDot = document.getElementById("theme-dot");
+    const refreshIco = document.getElementById("ico-refresh");
+    const telTheme = document.getElementById("tel-theme");
+    const telCache = document.getElementById("tel-cache");
+    const telScratch = document.getElementById("tel-scratch");
+    const telQuotes = document.getElementById("tel-quotes");
+    const telStaged = document.getElementById("tel-staged");
+
+    const loadInitialIndex = () => {
+      const savedIdx = Number(localStorage.getItem(STORAGE_IDX));
+      const savedTs = Number(localStorage.getItem(STORAGE_TS));
+      const validIdx = Number.isInteger(savedIdx) && savedIdx >= 0 && savedIdx < THEMES.length ? savedIdx : 3;
+      if (!savedTs) {
+        localStorage.setItem(STORAGE_TS, String(Date.now()));
+        return validIdx;
+      }
+      const elapsed = Date.now() - savedTs;
+      if (elapsed >= CYCLE_MS) {
+        const steps = Math.floor(elapsed / CYCLE_MS);
+        const nextIdx = (validIdx + steps) % THEMES.length;
+        localStorage.setItem(STORAGE_IDX, String(nextIdx));
+        localStorage.setItem(STORAGE_TS, String(savedTs + steps * CYCLE_MS));
+        return nextIdx;
+      }
+      return validIdx;
+    };
+
+    let themeIndex = loadInitialIndex();
+
+    const buildFetchHtml = (theme) => `
+      <div class="fetch-wrap">
+        <pre class="arch-logo">                   -\`
+                  .o+\`
+                 \`ooo/
+                \`+oooo:
+               \`+oooooo:
+               -+oooooo+:
+             \`/:-:++oooo+:
+            \`/++++/+++++++:
+           \`/++++++++++++++:
+          \`/+++ooooooooooooo/\`
+         ./ooosssso++osssssso+\`
+        .oossssso-\`\`\`\`/oosssso+\`
+       -osssssso.      :ssssssso.
+      :osssssss/        osssso+++.
+     /ossssssss/        +ssssooo/-
+   \`/ossssso+/:-        -:/+osssso+-
+  \`+sso+:-                .-/+oso:
+ \`++:.                           \`-/+/</pre>
+        <div>
+          <ul class="kv">
+            <li><b>atharva</b>@<b>archweb</b></li>
+            <li><b>OS:</b> Arch Web</li>
+            <li><b>WM:</b> Hyprland CSS</li>
+            <li><b>Shell:</b> zsh-sim</li>
+            <li><b>Theme:</b> ${theme.name}</li>
+          </ul>
+          <div class="swatches" aria-hidden="true">
+            ${theme.swatches.map((c) => `<i style="background:${c}"></i>`).join("")}
+          </div>
+        </div>
+      </div>`;
+
+    const renderFetchSlots = () => {
+      const html = buildFetchHtml(THEMES[themeIndex]);
+      document.getElementById("fetch-slot-1").innerHTML = html;
+      document.getElementById("fetch-slot-4").innerHTML = html;
+    };
+
+    const updateTelemetry = () => {
+      if (telTheme) telTheme.textContent = THEMES[themeIndex].name;
+      const scratch = localStorage.getItem("atharva_scratch_md") || "";
+      if (telScratch) telScratch.textContent = `${Math.max(0, Math.round(new Blob([scratch]).size / 1024 * 10) / 10)}kB`;
+      const cachedW = JSON.parse(localStorage.getItem(WEATHER_CACHE_KEY) || "null");
+      if (telCache) {
+        if (cachedW?.ts) {
+          const mins = Math.max(0, Math.round((Date.now() - cachedW.ts) / 60000));
+          telCache.textContent = `${mins}m ago`;
+        } else {
+          telCache.textContent = "none";
+        }
+      }
+      const staged = JSON.parse(localStorage.getItem(NOTES_KEY) || "[]");
+      if (telStaged) telStaged.textContent = String(staged.length);
+    };
+
+    const applyTheme = (idx, resetTimer = true) => {
+      themeIndex = ((idx % THEMES.length) + THEMES.length) % THEMES.length;
+      const t = THEMES[themeIndex];
+      document.body.dataset.theme = t.name;
+      wallEl.style.backgroundImage = `url("/wallpapers/${t.file}")`;
+      localStorage.setItem(STORAGE_IDX, String(themeIndex));
+      if (resetTimer) localStorage.setItem(STORAGE_TS, String(Date.now()));
+      if (rofiWallLbl) rofiWallLbl.textContent = t.name;
+      if (themeDot) themeDot.style.background = t.swatches[t.swatches.length - 1];
+      renderFetchSlots();
+      updateTelemetry();
+    };
+    applyTheme(themeIndex, false);
+
+    const cycleTheme = () => {
+      if (refreshIco) {
+        refreshIco.classList.remove("spinning");
+        void refreshIco.offsetWidth;
+        refreshIco.classList.add("spinning");
+      }
+      applyTheme(themeIndex + 1, true);
+    };
+    document.getElementById("next-wall")?.addEventListener("click", cycleTheme);
+    document.getElementById("rofi-wall")?.addEventListener("click", cycleTheme);
+
+    setInterval(() => {
+      const savedTs = Number(localStorage.getItem(STORAGE_TS)) || Date.now();
+      if (Date.now() - savedTs >= CYCLE_MS) cycleTheme();
+      updateTelemetry();
+    }, 60000);
+
+    const QUICK_LINKS = [
+      { label: "ipynb → PDF", tag: "tool", href: "/tools/ipynb-pdf.html" },
+      { label: "Images → PDF", tag: "tool", href: "/tools/img-pdf.html" },
+      { label: "PDF → Images", tag: "tool", href: "/tools/pdf-img.html" },
+      { label: "Compressor", tag: "tool", href: "/tools/compressor.html" },
+      { label: "Assignments", tag: "md", href: "/assignments.html" },
+      { label: "Linux TTY", tag: "shell", href: "/linux.html" }
+    ];
+
+    const renderLinksGrid = (containerId, filter = "") => {
+      const el = document.getElementById(containerId);
+      if (!el) return;
+      const q = filter.trim().toLowerCase();
+      const items = q
+        ? QUICK_LINKS.filter((x) => x.label.toLowerCase().includes(q) || x.tag.toLowerCase().includes(q))
+        : QUICK_LINKS;
+      el.innerHTML = `<div class="quick-grid">${
+        items.length
+          ? items.map((x) => `<a class="q-link" href="${x.href}" data-recent="${x.label}">${x.label} <span>${x.tag}</span></a>`).join("")
+          : `<div class="q-link" style="grid-column:1/-1;color:var(--muted);">no matches <span>0</span></div>`
+      }</div>`;
+    };
+
+    renderLinksGrid("quick-slot-1");
+    renderLinksGrid("quick-slot-3");
+
+    const recentLinkEl = document.getElementById("recent-link");
+    const savedRecent = localStorage.getItem(RECENT_LINK_KEY);
+    if (savedRecent && recentLinkEl) recentLinkEl.textContent = `last: ${savedRecent}`;
+
+    document.addEventListener("click", (e) => {
+      const link = e.target.closest("[data-recent]");
+      if (!link) return;
+      const lbl = link.dataset.recent;
+      localStorage.setItem(RECENT_LINK_KEY, lbl);
+      if (recentLinkEl) recentLinkEl.textContent = `last: ${lbl}`;
+    });
+
+    document.getElementById("link-filter")?.addEventListener("input", (e) => {
+      renderLinksGrid("quick-slot-1", e.target.value);
+    });
+
+    // Pomodoro / focus ticker
+    let pomoSeconds = 25 * 60;
+    let pomoRunning = false;
+    let pomoInterval = 0;
+    const pomoTimeEl = document.getElementById("pomo-time");
+    const utilPomoEl = document.getElementById("util-pomo");
+    const pomoToggleBtn = document.getElementById("pomo-toggle");
+
+    const syncPomoUI = () => {
+      const m = String(Math.floor(pomoSeconds / 60)).padStart(2, "0");
+      const s = String(pomoSeconds % 60).padStart(2, "0");
+      const fmt = `${m}:${s}`;
+      if (pomoTimeEl) pomoTimeEl.textContent = fmt;
+      if (utilPomoEl) utilPomoEl.textContent = fmt;
+      if (pomoToggleBtn) pomoToggleBtn.textContent = pomoRunning ? "pause" : "start";
+    };
+
+    pomoToggleBtn?.addEventListener("click", () => {
+      pomoRunning = !pomoRunning;
+      clearInterval(pomoInterval);
+      if (pomoRunning) {
+        pomoInterval = setInterval(() => {
+          if (pomoSeconds > 0) {
+            pomoSeconds--;
+            syncPomoUI();
+          } else {
+            pomoRunning = false;
+            clearInterval(pomoInterval);
+            syncPomoUI();
+          }
+        }, 1000);
+      }
+      syncPomoUI();
+    });
+
+    document.getElementById("pomo-reset")?.addEventListener("click", () => {
+      pomoRunning = false;
+      clearInterval(pomoInterval);
+      pomoSeconds = 25 * 60;
+      syncPomoUI();
+    });
+    syncPomoUI();
+
+    // Workspaces 1-4
+    const wsBtns = [...document.querySelectorAll(".ws")];
+    const wsPanels = [...document.querySelectorAll(".ws-panel")];
+    const setWs = (n) => {
+      wsBtns.forEach((b) => b.classList.toggle("active", b.dataset.ws === String(n)));
+      wsPanels.forEach((p) => p.classList.toggle("active", p.dataset.wsPanel === String(n)));
+    };
+    wsBtns.forEach((b) => b.addEventListener("click", () => setWs(b.dataset.ws)));
+    document.addEventListener("keydown", (e) => {
+      if (e.altKey && ["1", "2", "3", "4"].includes(e.key)) {
+        e.preventDefault();
+        setWs(e.key);
+      }
+    });
+
+    // Utility tabs: links | assignments.md | notes
+    const utilMode = document.getElementById("util-mode");
+    const utilFile = document.getElementById("util-file");
+    const uPanels = {
+      links: document.getElementById("utab-links"),
+      assignments: document.getElementById("utab-assignments"),
+      notes: document.getElementById("utab-notes")
+    };
+
+    document.querySelectorAll("[data-utab]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const key = btn.dataset.utab;
+        document.querySelectorAll("[data-utab]").forEach((b) => b.classList.toggle("active", b === btn));
+        Object.entries(uPanels).forEach(([k, el]) => {
+          if (el) el.style.display = k === key ? "flex" : "none";
+        });
+        if (utilMode) utilMode.textContent = key === "assignments" ? "MD" : key === "notes" ? "INSERT" : "ROFI";
+        if (utilFile) utilFile.textContent = key === "links" ? "~/tools" : key === "assignments" ? "~/Eligibility" : "~/notes";
+      });
+    });
+
+    // Assignments .md links routed to /read.html?file=...
+    const mdFilesEl = document.getElementById("md-files");
+    const pulseMdEl = document.getElementById("pulse-md");
+    const tabMdBtn = document.getElementById("tab-md-btn");
+
+    const ELIGIBILITY_DIRS = ["ds", "ml", "web science"];
+    const KNOWN_MD_PATHS = [
+      "/Eligibility/ds/eligibility-test.md",
+      "/Eligibility/ml/eligibility-test.md",
+      "/Eligibility/web science/eligibility-test.md"
+    ];
+
+    let mdDocs = [];
+
+    const mdRedirectHref = (path) => `/read.html?file=${encodeURIComponent(path.replace(/^\/+/, ""))}`;
+
+    const renderMdLinks = () => {
+      if (pulseMdEl) pulseMdEl.textContent = String(mdDocs.length);
+      if (tabMdBtn) tabMdBtn.textContent = `assignments.md (${mdDocs.length})`;
+      if (!mdFilesEl) return;
+
+      if (!mdDocs.length) {
+        mdFilesEl.innerHTML = `<a class="md-link-btn" href="/assignments.html">open archive <span>md</span></a>`;
+        return;
+      }
+
+      mdFilesEl.innerHTML = mdDocs.map((d) => {
+        const parts = d.label.split("/");
+        const dir = parts[0] || "md";
+        const name = parts.slice(1).join("/") || d.label;
+        return `<a class="md-link-btn" href="${mdRedirectHref(d.path)}" title="${d.path}">${name} <span>${dir}</span></a>`;
+      }).join("");
+    };
+
+    const probeMdFile = async (path) => {
+      try {
+        const r = await fetch(encodeURI(path));
+        if (!r.ok) return null;
+        const text = await r.text();
+        if (/^\s*<!doctype html/i.test(text) || /^\s*<html/i.test(text)) return null;
+        const parts = path.replace(/^\/+/, "").split("/");
+        return { path, label: parts.slice(1).join("/"), text };
+      } catch {
+        return null;
+      }
+    };
+
+    const loadAssignmentsMd = async () => {
+      const paths = new Set(KNOWN_MD_PATHS);
+
+      for (const manifestPath of ["/Eligibility/manifest.json", "/Eligibility/index.json"]) {
+        try {
+          const r = await fetch(encodeURI(manifestPath));
+          if (!r.ok) continue;
+          const data = await r.json();
+          const list = Array.isArray(data) ? data : data?.files;
+          if (!Array.isArray(list)) continue;
+          for (const item of list) {
+            if (typeof item !== "string" || !item.endsWith(".md")) continue;
+            const clean = item.replace(/^\/+/, "");
+            paths.add(clean.startsWith("Eligibility/") ? `/${clean}` : `/Eligibility/${clean}`);
+          }
+          break;
+        } catch {
+          // ignore missing manifest
+        }
+      }
+
+      const results = await Promise.all([...paths].map(probeMdFile));
+      mdDocs = results.filter(Boolean);
+      renderMdLinks();
+    };
+    loadAssignmentsMd();
+
+    // Notes upload staging queue (separate from Eligibility .md)
+    const notesQueueEl = document.getElementById("notes-queue");
+    const pulseNotes = document.getElementById("pulse-notes");
+    const tabNotesBtn = document.getElementById("tab-notes-btn");
+    let stagedNotes = JSON.parse(localStorage.getItem(NOTES_KEY) || "[]");
+
+    const renderNotesQueue = () => {
+      if (pulseNotes) pulseNotes.textContent = String(stagedNotes.length);
+      if (tabNotesBtn) tabNotesBtn.textContent = `notes (${stagedNotes.length})`;
+      if (!notesQueueEl) return;
+      notesQueueEl.innerHTML = stagedNotes.length
+        ? stagedNotes.slice(0, 6).map((n) => `<div class="notes-chip"><span>${n.name}</span><span>${Math.max(1, Math.round(n.size / 1024))}kB</span></div>`).join("")
+        : `<div class="notes-chip" style="color:var(--muted);"><span>no files uploaded yet</span><span>—</span></div>`;
+      updateTelemetry();
+    };
+
+    document.getElementById("notes-upload")?.addEventListener("change", (e) => {
+      const files = [...(e.target.files || [])];
+      if (!files.length) return;
+      stagedNotes = [...files.map((f) => ({ name: f.name, size: f.size })), ...stagedNotes].slice(0, 20);
+      localStorage.setItem(NOTES_KEY, JSON.stringify(stagedNotes));
+      renderNotesQueue();
+      e.target.value = "";
+    });
+    renderNotesQueue();
+
+    // Scratchpad sync across WS 1 and WS 2
+    const nvim1 = document.getElementById("nvim-area-1");
+    const nvim2 = document.getElementById("nvim-area-2");
+    const initialNote = localStorage.getItem("atharva_scratch_md") || "# scratch\n- saved locally\n";
+    nvim1.value = nvim2.value = initialNote;
+    const syncNotes = (val) => {
+      nvim1.value = nvim2.value = val;
+      localStorage.setItem("atharva_scratch_md", val);
+      updateTelemetry();
+    };
+    nvim1.addEventListener("input", () => syncNotes(nvim1.value));
+    nvim2.addEventListener("input", () => syncNotes(nvim2.value));
+    updateTelemetry();
+
+    // Weather (zero-prompt IP geolocation + Open-Meteo + Koblenz fallback + SVG symbols)
+    const WEATHER_SVG = {
+      clear: `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square">
+        <circle cx="24" cy="24" r="9"/>
+        <path d="M24 4v6M24 38v6M4 24h6M38 24h6M9.9 9.9l4.2 4.2M33.9 33.9l4.2 4.2M38.1 9.9l-4.2 4.2M14.1 33.9l-4.2 4.2"/>
+      </svg>`,
+      partly: `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square">
+        <circle cx="18" cy="18" r="6"/>
+        <path d="M18 6v3M6 18h3M9.5 9.5l2.1 2.1M26.5 9.5l-2.1 2.1"/>
+        <path d="M15 35h22a7 7 0 0 0 0-14 10 10 0 0 0-19-2 6 6 0 0 0-3 16z"/>
+      </svg>`,
+      cloud: `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square">
+        <path d="M12 34h25a7 7 0 0 0 0-14 10 10 0 0 0-19-2 6 6 0 0 0-6 16z"/>
+      </svg>`,
+      fog: `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square">
+        <path d="M8 18h32M12 25h24M6 32h36"/>
+      </svg>`,
+      drizzle: `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square">
+        <path d="M12 28h25a6.5 6.5 0 0 0 0-13 9.5 9.5 0 0 0-18.2-2A5.8 5.8 0 0 0 12 28z"/>
+        <path d="M16 34v3M24 36v3M32 34v3"/>
+      </svg>`,
+      rain: `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square">
+        <path d="M12 27h25a6.5 6.5 0 0 0 0-13 9.5 9.5 0 0 0-18.2-2A5.8 5.8 0 0 0 12 27z"/>
+        <path d="M16 33l-3 7M24 33l-3 7M32 33l-3 7"/>
+      </svg>`,
+      snow: `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square">
+        <path d="M12 27h25a6.5 6.5 0 0 0 0-13 9.5 9.5 0 0 0-18.2-2A5.8 5.8 0 0 0 12 27z"/>
+        <path d="M16 35h.01M24 38h.01M32 35h.01" stroke-width="3.2"/>
+      </svg>`,
+      storm: `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square">
+        <path d="M12 26h25a6.5 6.5 0 0 0 0-13 9.5 9.5 0 0 0-18.2-2A5.8 5.8 0 0 0 12 26z"/>
+        <path d="M25 26l-5 9h5l-3 8"/>
+      </svg>`
+    };
+
+    const describeWeatherCode = (code, temp, wind, precip) => {
+      let kind = "cloud";
+      let label = "cloudy";
+      if (code === 0) { kind = "clear"; label = "clear sky"; }
+      else if (code === 1 || code === 2) { kind = "partly"; label = "partly cloudy"; }
+      else if (code === 3) { kind = "cloud"; label = "overcast"; }
+      else if (code === 45 || code === 48) { kind = "fog"; label = "fog"; }
+      else if ([51, 53, 55, 56, 57].includes(code)) { kind = "drizzle"; label = "drizzle"; }
+      else if ([61, 63, 65, 66, 67, 80, 81, 82].includes(code)) { kind = "rain"; label = "rain"; }
+      else if ([71, 73, 75, 77, 85, 86].includes(code)) { kind = "snow"; label = "snow"; }
+      else if ([95, 96, 99].includes(code)) { kind = "storm"; label = "thunderstorm"; }
+
+      const tips = [];
+      if (kind === "rain" || kind === "storm" || kind === "drizzle" || precip >= 0.4) tips.push("carry an umbrella");
+      else if (kind === "snow") tips.push("waterproof boots");
+      if (typeof temp === "number" && temp <= 4) tips.push("heavy coat");
+      else if (typeof temp === "number" && temp <= 12) tips.push("layer up");
+      if (typeof wind === "number" && wind >= 28) tips.push("skip the umbrella, wind will flip it");
+      if (!tips.length) tips.push("light jacket is enough");
+
+      return { kind, label, advice: tips.join(" · ") };
+    };
+
+    let latestWeatherSummary = "weather unavailable";
+
+    const renderWeather = (w) => {
+      const { kind, label, advice } = describeWeatherCode(w.code, w.temp, w.wind, w.precip);
+      const iconEl = document.getElementById("weather-icon");
+      const tempEl = document.getElementById("weather-temp");
+      const locEl = document.getElementById("weather-loc");
+      const advEl = document.getElementById("weather-adv");
+      const subEl = document.getElementById("weather-sub");
+
+      if (iconEl) iconEl.innerHTML = WEATHER_SVG[kind] || WEATHER_SVG.cloud;
+      if (tempEl) tempEl.textContent = `${Math.round(w.temp)}°C`;
+      if (locEl) locEl.textContent = `${w.place} · ${label}`;
+      if (advEl) advEl.textContent = advice;
+      if (subEl) subEl.textContent = `wind ${Math.round(w.wind)} km/h · precip ${Number(w.precip || 0).toFixed(1)} mm`;
+      latestWeatherSummary = `${w.place}: ${Math.round(w.temp)}°C, ${label} — ${advice}`;
+      updateTelemetry();
+    };
+
+    const fetchIpLocation = async () => {
+      try {
+        const r = await fetch("https://get.geojs.io/v1/ip/geo.json");
+        if (!r.ok) return null;
+        const j = await r.json();
+        const lat = Number(j.latitude);
+        const lon = Number(j.longitude);
+        if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null;
+        return { lat, lon, place: j.city || j.region || "local" };
+      } catch {
+        return null;
+      }
+    };
+
+    const fetchWeatherAt = async (lat, lon, place) => {
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,precipitation,weather_code,wind_speed_10m`;
+      const r = await fetch(url);
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      const data = await r.json();
+      const cur = data.current || {};
+      const record = {
+        place,
+        temp: cur.temperature_2m ?? 0,
+        wind: cur.wind_speed_10m ?? 0,
+        precip: cur.precipitation ?? 0,
+        code: cur.weather_code ?? 3,
+        ts: Date.now()
+      };
+      localStorage.setItem(WEATHER_CACHE_KEY, JSON.stringify(record));
+      renderWeather(record);
+    };
+
+    const refreshWeather = async () => {
+      const cached = JSON.parse(localStorage.getItem(WEATHER_CACHE_KEY) || "null");
+      if (cached && typeof cached.temp === "number") renderWeather(cached);
+
+      const loc = await fetchIpLocation();
+      if (loc) {
+        try {
+          await fetchWeatherAt(loc.lat, loc.lon, loc.place);
+          return;
+        } catch {
+          // fall through
+        }
+      }
+
+      fetchWeatherAt(50.3569, 7.589, "Koblenz").catch(() => {
+        const locEl = document.getElementById("weather-loc");
+        if (locEl) locEl.textContent = "offline / fallback";
+      });
+    };
+
+    document.getElementById("weather-box")?.addEventListener("click", refreshWeather);
+    refreshWeather();
+
+    // 3x5 sharp rectangular block font (tty-clock style)
+    const BLOCK_FONT = {
+      "0": ["111", "101", "101", "101", "111"],
+      "1": ["010", "110", "010", "010", "111"],
+      "2": ["111", "001", "111", "100", "111"],
+      "3": ["111", "001", "111", "001", "111"],
+      "4": ["101", "101", "111", "001", "001"],
+      "5": ["111", "100", "111", "001", "111"],
+      "6": ["111", "100", "111", "101", "111"],
+      "7": ["111", "001", "001", "001", "001"],
+      "8": ["111", "101", "111", "101", "111"],
+      "9": ["111", "101", "111", "001", "111"]
+    };
+
+    const renderBlockClock = (containerId, hms) => {
+      const el = document.getElementById(containerId);
+      if (!el) return;
+      el.innerHTML = "";
+      for (const ch of hms) {
+        if (ch === ":") {
+          const col = document.createElement("div");
+          col.className = "tty-colon";
+          col.innerHTML = "<i></i><i></i>";
+          el.appendChild(col);
+          continue;
+        }
+        const grid = BLOCK_FONT[ch];
+        if (!grid) continue;
+        const d = document.createElement("div");
+        d.className = "tty-digit";
+        for (const row of grid) {
+          for (const cell of row) {
+            const px = document.createElement("i");
+            if (cell === "1") px.className = "on";
+            d.appendChild(px);
+          }
+        }
+        el.appendChild(d);
+      }
+    };
+
+    // Calendar state
+    const nowInit = new Date();
+    let calYear = nowInit.getFullYear();
+    let calMonth = nowInit.getMonth();
+    const DOW = ["MO", "TU", "WE", "TH", "FR", "SA", "SU"];
+
+    const renderCalendars = () => {
+      const now = new Date();
+      const first = new Date(calYear, calMonth, 1);
+      const startOffset = (first.getDay() + 6) % 7;
+      const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+      const prevDays = new Date(calYear, calMonth, 0).getDate();
+      const monthLabel = first.toLocaleDateString([], { month: "short", year: "numeric" });
+
+      const cells = [];
+      for (let i = startOffset - 1; i >= 0; i--) {
+        cells.push(`<div class="cal-day muted">${prevDays - i}</div>`);
+      }
+      for (let d = 1; d <= daysInMonth; d++) {
+        const isToday =
+          d === now.getDate() &&
+          calMonth === now.getMonth() &&
+          calYear === now.getFullYear();
+        cells.push(`<div class="cal-day${isToday ? " today" : ""}">${d}</div>`);
+      }
+      while (cells.length % 7 !== 0) {
+        cells.push(`<div class="cal-day muted">${cells.length - (startOffset + daysInMonth) + 1}</div>`);
+      }
+
+      const html = `
+        <div class="cal-head">
+          <span>${monthLabel}</span>
+          <div class="cal-nav">
+            <button class="cal-btn" type="button" data-cal="prev">&lt;</button>
+            <button class="cal-btn" type="button" data-cal="now">now</button>
+            <button class="cal-btn" type="button" data-cal="next">&gt;</button>
+          </div>
+        </div>
+        <div class="cal-grid">
+          ${DOW.map((d) => `<div class="cal-dow">${d}</div>`).join("")}
+          ${cells.join("")}
+        </div>`;
+
+      ["cal-1", "cal-4"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = html;
+      });
+      ["cal-lbl-1", "cal-lbl-4"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = monthLabel.toLowerCase();
+      });
+      const rofiCal = document.getElementById("rofi-cal-lbl");
+      if (rofiCal) rofiCal.textContent = monthLabel.toLowerCase();
+    };
+
+    document.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-cal]");
+      if (!btn) return;
+      const dir = btn.dataset.cal;
+      if (dir === "prev") {
+        calMonth--;
+        if (calMonth < 0) { calMonth = 11; calYear--; }
+      } else if (dir === "next") {
+        calMonth++;
+        if (calMonth > 11) { calMonth = 0; calYear++; }
+      } else {
+        const n = new Date();
+        calYear = n.getFullYear();
+        calMonth = n.getMonth();
+      }
+      renderCalendars();
+    });
+
+    renderCalendars();
+
+    // Clock tick
+    const clockEl = document.getElementById("clock");
+    const dateEl = document.getElementById("date");
+    const pDate1 = document.getElementById("pixel-date");
+    const pDate4 = document.getElementById("pixel-date-4");
+    const pad2 = (n) => String(n).padStart(2, "0");
+
+    const tick = () => {
+      const d = new Date();
+      const hm = `${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+      const hms = `${hm}:${pad2(d.getSeconds())}`;
+      const shortD = d.toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" });
+      clockEl.textContent = hm;
+      dateEl.textContent = shortD;
+      pDate1.textContent = pDate4.textContent = shortD;
+      renderBlockClock("tty-clock-1", hms);
+      renderBlockClock("tty-clock-4", hms);
+    };
+    tick();
+    setInterval(tick, 1000);
+
+    // Quotes DB
+    let quotes = [], qi = 0;
+    const qText = document.getElementById("q-text");
+    const qSrc = document.getElementById("q-src");
+    const rofiQuote = document.getElementById("rofi-quote");
+    const showQuote = () => {
+      const q = quotes[qi];
+      if (!q) return;
+      qText.textContent = q.text;
+      qSrc.textContent = `- ${q.source || "notes"}`;
+      if (rofiQuote) rofiQuote.textContent = q.text;
+    };
+    fetch("/data/quotes.json")
+      .then((r) => (r.ok ? r.json() : []))
+      .then((d) => {
+        if (Array.isArray(d) && d.length) {
+          quotes = d;
+          if (telQuotes) telQuotes.textContent = String(quotes.length);
+          qi = Math.floor(Math.random() * quotes.length);
+          showQuote();
+        }
+      })
+      .catch(() => {});
+    document.getElementById("quote-box").addEventListener("click", () => {
+      if (!quotes.length) return;
+      qi = (qi + 1) % quotes.length;
+      showQuote();
+    });
+
+    // Rain canvas + toggle
+    const rainCanvas = document.getElementById("rain-canvas");
+    const rainCtx = rainCanvas.getContext("2d");
+    const rainBtn = document.getElementById("rain-btn");
+    const rofiRainLbl = document.getElementById("rofi-rain-lbl");
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let rainEnabled = !reducedMotion && localStorage.getItem("atharva_rain") !== "0";
+    let drops = [], rainRaf = 0;
+
+    const resizeRain = () => {
+      rainCanvas.width = window.innerWidth;
+      rainCanvas.height = window.innerHeight;
+      const cols = Math.max(24, Math.floor(rainCanvas.width / 22));
+      drops = Array.from({ length: cols }, () => ({
+        x: Math.random() * rainCanvas.width,
+        y: Math.random() * rainCanvas.height,
+        len: 10 + Math.random() * 18,
+        speed: 4 + Math.random() * 6
+      }));
+    };
+
+    const stepRain = () => {
+      if (!rainEnabled) { rainRaf = 0; return; }
+      rainCtx.clearRect(0, 0, rainCanvas.width, rainCanvas.height);
+      rainCtx.strokeStyle = "rgba(180, 214, 232, 0.55)";
+      rainCtx.lineWidth = 1;
+      for (const d of drops) {
+        rainCtx.beginPath();
+        rainCtx.moveTo(d.x, d.y);
+        rainCtx.lineTo(d.x - d.len * 0.14, d.y + d.len);
+        rainCtx.stroke();
+        d.y += d.speed; d.x -= d.speed * 0.14;
+        if (d.y > rainCanvas.height) { d.y = -d.len; d.x = Math.random() * (rainCanvas.width + 80); }
+      }
+      rainRaf = requestAnimationFrame(stepRain);
+    };
+
+    const syncRainUI = () => {
+      document.body.classList.toggle("rain-on", rainEnabled);
+      window.__matrixEnabled = rainEnabled;
+      rainBtn.classList.toggle("on", rainEnabled);
+      rainBtn.setAttribute("aria-pressed", String(rainEnabled));
+      rainBtn.textContent = rainEnabled ? "rain:on" : "rain:off";
+      if (rofiRainLbl) rofiRainLbl.textContent = rainEnabled ? "on" : "off";
+      localStorage.setItem("atharva_rain", rainEnabled ? "1" : "0");
+      if (rainEnabled && !rainRaf) rainRaf = requestAnimationFrame(stepRain);
+      else if (!rainEnabled) rainCtx.clearRect(0, 0, rainCanvas.width, rainCanvas.height);
+    };
+
+    const toggleRain = () => { rainEnabled = !rainEnabled; syncRainUI(); };
+    window.toggleMatrix = toggleRain;
+    rainBtn.addEventListener("click", toggleRain);
+    document.getElementById("rofi-rain")?.addEventListener("click", toggleRain);
+    window.addEventListener("resize", resizeRain);
+    resizeRain(); syncRainUI();
+
+    // Emulated Linux Shell
+    const vfs = {
+      "~": { type: "dir", children: ["Eligibility", "tools", "notes", "scratch.md", "README.txt"] },
+      "~/Eligibility": { type: "dir", children: ELIGIBILITY_DIRS },
+      "~/Eligibility/ds": { type: "dir", children: ["files", "schemas", "eligibility-test.md"] },
+      "~/Eligibility/ml": { type: "dir", children: [] },
+      "~/Eligibility/web science": { type: "dir", children: [] },
+      "~/tools": { type: "dir", children: ["ipynb-pdf.html", "img-pdf.html", "pdf-img.html", "compressor.html"] },
+      "~/notes": { type: "dir", children: ["quotes.json"] },
+      "~/README.txt": {
+        type: "file",
+        content: "atharva@archweb — emulated zsh shell. Type `help` for commands."
+      }
+    };
+
+    let cwd = "~";
+    const cmdHist = [];
+    let histIdx = 0;
+    const COMMANDS = ["help", "ls", "cd", "pwd", "cat", "whoami", "uname", "date", "weather", "neofetch", "clear", "ws", "theme", "rain", "quote", "open", "echo"];
+
+    const logEls = [document.getElementById("term-log-1"), document.getElementById("term-log-4")];
+    const ps1Els = [document.getElementById("ps1-1"), document.getElementById("ps1-4")];
+    const cwdEls = [document.getElementById("cwd-lbl-1"), document.getElementById("cwd-lbl-4")];
+
+    let demoActive = true;
+    let demoPausedByFocus = false;
+    let demoSeq = 0;
+    let resumeTimer = 0;
+    const perishTimers = new Set();
+    const demoInputs = [
+      document.getElementById("term-input-1"),
+      document.getElementById("term-input-4")
+    ].filter(Boolean);
+
+    const clearPendingPerishTimers = () => {
+      perishTimers.forEach((id) => clearTimeout(id));
+      perishTimers.clear();
+    };
+
+    const clearDemoLinesNow = () => {
+      clearPendingPerishTimers();
+      logEls.forEach((el) => {
+        el?.querySelectorAll(".term-line.demo-line").forEach((line) => line.remove());
+      });
+    };
+
+    const pauseDemoForFocus = () => {
+      clearTimeout(resumeTimer);
+      demoPausedByFocus = true;
+      demoSeq++;
+      demoInputs.forEach((inp) => {
+        inp.classList.remove("demo-ghost");
+        if (inp.dataset.wasDemo === "1") {
+          inp.value = "";
+          delete inp.dataset.wasDemo;
+        }
+      });
+      clearDemoLinesNow();
+    };
+
+    const stopDemoPermanently = () => {
+      clearTimeout(resumeTimer);
+      demoActive = false;
+      demoPausedByFocus = false;
+      demoSeq++;
+      demoInputs.forEach((inp) => {
+        inp.classList.remove("demo-ghost");
+        if (inp.dataset.wasDemo === "1") {
+          inp.value = "";
+          delete inp.dataset.wasDemo;
+        }
+      });
+      clearDemoLinesNow();
+    };
+
+    const syncPrompt = () => {
+      ps1Els.forEach((el) => { if (el) el.textContent = `atharva@arch:${cwd}$`; });
+      cwdEls.forEach((el) => { if (el) el.textContent = cwd; });
+    };
+
+    const appendLog = (text, cls = "") => {
+      logEls.forEach((el) => {
+        if (!el) return;
+        const line = document.createElement("div");
+        line.className = `term-line ${cls}`.trim();
+        line.textContent = text;
+        el.appendChild(line);
+        el.scrollTop = el.scrollHeight;
+      });
+    };
+
+    const resolvePath = (target) => {
+      if (!target || target === "~") return "~";
+      if (target === "..") {
+        if (cwd === "~") return "~";
+        const parts = cwd.split("/");
+        parts.pop();
+        return parts.length ? parts.join("/") : "~";
+      }
+      if (target.startsWith("~/")) return target.replace(/\/+$/, "");
+      return cwd === "~" ? `~/${target}` : `${cwd}/${target}`;
+    };
+
+    const runCmd = (raw) => {
+      const trimmed = raw.trim();
+      if (!trimmed) return;
+      cmdHist.push(trimmed);
+      histIdx = cmdHist.length;
+      appendLog(`atharva@arch:${cwd}$ ${trimmed}`, "t-cmd");
+
+      const [cmd, ...rest] = trimmed.split(/\s+/);
+      const arg = rest.join(" ");
+
+      switch (cmd.toLowerCase()) {
+        case "help":
+          appendLog("cmds: ls, cd <dir>, pwd, cat <file>, whoami, uname, date, weather, neofetch, clear, ws <1-4>, theme, rain, quote, open <tools|assignments|shell>, echo <msg>", "t-muted");
+          break;
+        case "pwd":
+          appendLog(cwd.replace("~", "/home/atharva"));
+          break;
+        case "whoami":
+          appendLog("atharva");
+          break;
+        case "uname":
+          appendLog("Linux archweb 6.12.0-arch-sim x86_64 GNU/Linux");
+          break;
+        case "date":
+          appendLog(new Date().toString());
+          break;
+        case "weather":
+          refreshWeather();
+          appendLog(latestWeatherSummary, "t-muted");
+          break;
+        case "ls": {
+          const dir = vfs[arg ? resolvePath(arg) : cwd];
+          if (dir && dir.type === "dir") appendLog(dir.children.length ? dir.children.join("  ") : "(empty)");
+          else appendLog(`ls: cannot access '${arg || cwd}': No such file or directory`, "t-err");
+          break;
+        }
+        case "cd": {
+          const next = resolvePath(arg);
+          if (vfs[next] && vfs[next].type === "dir") {
+            cwd = next;
+            syncPrompt();
+          } else {
+            appendLog(`cd: no such file or directory: ${arg}`, "t-err");
+          }
+          break;
+        }
+        case "cat": {
+          if (!arg) { appendLog("usage: cat <file>", "t-muted"); break; }
+          const path = resolvePath(arg);
+          if (path === "~/scratch.md") appendLog(localStorage.getItem("atharva_scratch_md") || "(empty)");
+          else if (path.startsWith("~/Eligibility/")) {
+            const label = path.replace("~/Eligibility/", "");
+            const doc = mdDocs.find((d) => d.label === label);
+            appendLog(doc ? doc.text : `cat: ${arg}: No such file`, doc ? "" : "t-err");
+          } else if (vfs[path] && vfs[path].type === "file") appendLog(vfs[path].content);
+          else appendLog(`cat: ${arg}: No such file`, "t-err");
+          break;
+        }
+        case "echo":
+          appendLog(arg);
+          break;
+        case "clear":
+          stopDemoPermanently();
+          logEls.forEach((el) => { if (el) el.innerHTML = ""; });
+          break;
+        case "neofetch":
+          renderFetchSlots();
+          appendLog("refreshed archweb neofetch", "t-muted");
+          break;
+        case "ws":
+          if (["1", "2", "3", "4"].includes(arg)) setWs(arg);
+          else appendLog("usage: ws <1|2|3|4>", "t-muted");
+          break;
+        case "theme":
+          cycleTheme();
+          appendLog(`theme -> ${THEMES[themeIndex].name}`, "t-muted");
+          break;
+        case "rain":
+          toggleRain();
+          appendLog(`rain -> ${rainEnabled ? "on" : "off"}`, "t-muted");
+          break;
+        case "quote":
+          document.getElementById("quote-box").click();
+          appendLog(qText.textContent, "t-muted");
+          break;
+        case "open":
+          if (arg === "tools") location.href = "/tools/";
+          else if (arg === "assignments") location.href = "/assignments.html";
+          else if (arg === "shell") location.href = "/linux.html";
+          else appendLog("usage: open <tools|assignments|shell>", "t-muted");
+          break;
+        default:
+          appendLog(`zsh: command not found: ${cmd}`, "t-err");
+      }
+    };
+
+    // Idle Typewriter Demo + Fill-then-Perish + Resume on Blur
+    const DEMO_SCRIPTS = [
+      { cmd: "help", out: "cmds: ls, cd, pwd, cat, whoami, uname, date, weather, neofetch, clear, ws, theme, rain, quote, open, echo" },
+      { cmd: "ls Eligibility", out: "ds  ml  web science" },
+      { cmd: "weather", out: () => latestWeatherSummary },
+      { cmd: "quote", out: () => `${qText.textContent} ${qSrc.textContent}` },
+      { cmd: "uname", out: "Linux archweb 6.12.0-arch-sim x86_64 GNU/Linux" },
+      { cmd: "whoami", out: "atharva" },
+      { cmd: "ls tools", out: "ipynb-pdf.html  img-pdf.html  pdf-img.html  compressor.html" }
+    ];
+
+    const canDemoRun = (seq) => demoActive && !demoPausedByFocus && seq === demoSeq;
+    const sleep = (ms, seq) =>
+      new Promise((resolve) => setTimeout(() => resolve(canDemoRun(seq)), ms));
+
+    const setDemoGhost = (val) => {
+      demoInputs.forEach((inp) => {
+        if (document.activeElement === inp) return;
+        inp.value = val;
+        inp.classList.toggle("demo-ghost", Boolean(val));
+      });
+    };
+
+    const appendDemoLine = (text, cls = "", seq = demoSeq) => {
+      const created = [];
+      logEls.forEach((el) => {
+        if (!el) return;
+        const line = document.createElement("div");
+        line.className = `term-line demo-line ${cls}`.trim();
+        line.dataset.demoSeq = String(seq);
+        line.textContent = text;
+        el.appendChild(line);
+        el.scrollTop = el.scrollHeight;
+        created.push(line);
+      });
+      return created;
+    };
+
+    const isDemoLogFull = () =>
+      logEls.some((el) => el && el.scrollHeight > el.clientHeight + 8);
+
+    const perishLines = async (lines, seq) => {
+      if (!lines.length) return true;
+      for (let i = lines.length - 1; i >= 0; i--) {
+        if (!canDemoRun(seq)) return false;
+        lines[i].classList.add("perish");
+        await sleep(85, seq);
+      }
+      await sleep(360, seq);
+      if (!canDemoRun(seq)) return false;
+      lines.forEach((l) => l.remove());
+      return true;
+    };
+
+    const runTypewriterDemo = async () => {
+      clearDemoLinesNow();
+      const seq = ++demoSeq;
+      const hintLines = appendDemoLine("Type `help` for emulated commands. (click prompt to take over)", "t-muted", seq);
+      await sleep(750, seq);
+
+      let i = 0;
+      const batchLines = [...hintLines];
+      const maxSteps = 14;
+
+      while (canDemoRun(seq)) {
+        let steps = 0;
+        while (canDemoRun(seq) && !isDemoLogFull() && steps < maxSteps) {
+          const entry = DEMO_SCRIPTS[i % DEMO_SCRIPTS.length];
+          const cmd = entry.cmd;
+          let typed = "";
+
+          demoInputs.forEach((inp) => {
+            if (document.activeElement !== inp) inp.dataset.wasDemo = "1";
+          });
+
+          for (const ch of cmd) {
+            if (!canDemoRun(seq)) return;
+            typed += ch;
+            setDemoGhost(typed);
+            await sleep(55 + Math.random() * 40, seq);
+          }
+
+          if (!(await sleep(220, seq))) return;
+
+          const cmdLines = appendDemoLine(`atharva@arch:${cwd}$ ${cmd}`, "t-cmd", seq);
+          setDemoGhost("");
+          demoInputs.forEach((inp) => delete inp.dataset.wasDemo);
+          batchLines.push(...cmdLines);
+
+          if (!(await sleep(180, seq))) return;
+
+          const outputText = typeof entry.out === "function" ? entry.out() : entry.out;
+          const outLines = appendDemoLine(outputText, "t-muted", seq);
+          batchLines.push(...outLines);
+
+          i++;
+          steps++;
+          await sleep(650, seq);
+        }
+
+        if (!(await sleep(2400, seq))) return;
+        const toPerish = batchLines.splice(0, batchLines.length);
+        if (!(await perishLines(toPerish, seq))) return;
+        if (!(await sleep(550, seq))) return;
+      }
+    };
+
+    const scheduleResumeOnBlur = () => {
+      clearTimeout(resumeTimer);
+      resumeTimer = setTimeout(() => {
+        const anyFocused = demoInputs.some((inp) => document.activeElement === inp);
+        const anyTyped = demoInputs.some((inp) => inp.value.trim().length > 0 && inp.dataset.wasDemo !== "1");
+        if (!anyFocused && !anyTyped) {
+          demoActive = true;
+          demoPausedByFocus = false;
+          runTypewriterDemo();
+        }
+      }, 1200);
+    };
+
+    [["term-form-1", "term-input-1", "term-box-1"], ["term-form-4", "term-input-4", "term-box-4"]].forEach(([fId, iId, bId]) => {
+      const form = document.getElementById(fId);
+      const input = document.getElementById(iId);
+      const box = document.getElementById(bId);
+      if (!form || !input) return;
+
+      const onTakeover = () => {
+        if (input.dataset.wasDemo === "1") input.value = "";
+        pauseDemoForFocus();
+      };
+      input.addEventListener("pointerdown", onTakeover);
+      input.addEventListener("focus", onTakeover);
+      input.addEventListener("blur", scheduleResumeOnBlur);
+      box?.addEventListener("click", () => input.focus());
+
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        pauseDemoForFocus();
+        const val = input.value;
+        input.value = "";
+        runCmd(val);
+      });
+
+      input.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowUp" && cmdHist.length) {
+          e.preventDefault();
+          histIdx = Math.max(0, histIdx - 1);
+          input.value = cmdHist[histIdx] || "";
+        } else if (e.key === "ArrowDown" && cmdHist.length) {
+          e.preventDefault();
+          histIdx = Math.min(cmdHist.length, histIdx + 1);
+          input.value = cmdHist[histIdx] || "";
+        } else if (e.key === "Tab") {
+          e.preventDefault();
+          const match = COMMANDS.find((c) => c.startsWith(input.value.trim().toLowerCase()));
+          if (match) input.value = match;
+        }
+      });
+    });
+
+    runTypewriterDemo();
+
+    // Android rofi active highlight
+    const rofiItems = [...document.querySelectorAll("#rofi-list .rofi-item")];
+    rofiItems.forEach((el) => {
+      el.addEventListener("pointerdown", () => {
+        rofiItems.forEach((x) => x.classList.remove("selected"));
+        el.classList.add("selected");
+      });
+    });
+  </script>
 </body>
 </html>
