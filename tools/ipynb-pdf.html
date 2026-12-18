@@ -19,6 +19,11 @@
       border: 1px solid var(--line);
       background: var(--win-focus);
       backdrop-filter: blur(12px) saturate(125%);
+      transition: border-color 140ms ease, box-shadow 140ms ease;
+    }
+    .nb-shell.dragover {
+      border-color: var(--cyan);
+      box-shadow: inset 0 0 0 1px var(--cyan);
     }
     .nb-bar {
       display: flex;
@@ -52,8 +57,22 @@
       min-height: 0;
       overflow: auto;
       padding: 1.15rem 1.3rem;
-      border: 1px solid var(--line);
+      border: 1px dashed var(--line);
       background: rgba(10, 15, 19, 0.36);
+      transition: border-color 140ms ease, background 140ms ease;
+    }
+    .nb-shell.dragover .nb-out {
+      border-color: var(--cyan);
+      background: rgba(148, 226, 255, 0.08);
+    }
+    .nb-empty {
+      color: var(--muted);
+      font-size: 0.86rem;
+      line-height: 1.6;
+    }
+    .nb-empty b {
+      color: var(--cyan);
+      font-weight: 600;
     }
     .cell {
       margin-bottom: 1rem;
@@ -174,17 +193,17 @@
 </head>
 <body data-theme="meadow">
   <div class="wallpaper" id="wall"></div>
-  <main class="nb-shell">
+  <main class="nb-shell" id="nb-shell">
     <div class="nb-bar">
       <div style="display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap;">
-        <label class="nb-btn primary">load .ipynb <input id="nb-in" type="file" accept=".ipynb" hidden /></label>
+        <label class="nb-btn primary">load .ipynb <input id="nb-in" type="file" accept=".ipynb,application/json" hidden /></label>
         <button class="nb-btn" id="print-btn" type="button">save / print PDF</button>
         <span id="nb-name" style="color:var(--muted);font-size:0.75rem;">no notebook</span>
       </div>
       <a class="nb-link" href="/tools/">&lt;- tools</a>
     </div>
     <div class="nb-out" id="nb-out">
-      <div style="color:var(--muted);">Select a Jupyter notebook to render cells for PDF export.</div>
+      <div class="nb-empty">Drop a <b>.ipynb</b> file anywhere in this window, or click <b>load .ipynb</b> to render for PDF export.</div>
     </div>
   </main>
 
@@ -399,13 +418,14 @@
       return html.join("\n");
     };
 
+    const shell = document.getElementById("nb-shell");
     const out = document.getElementById("nb-out");
+    const nameEl = document.getElementById("nb-name");
     document.getElementById("print-btn").addEventListener("click", () => window.print());
 
-    document.getElementById("nb-in").addEventListener("change", async (e) => {
-      const f = e.target.files?.[0];
+    const loadNotebook = async (f) => {
       if (!f) return;
-      document.getElementById("nb-name").textContent = f.name;
+      nameEl.textContent = f.name;
 
       let nb;
       try {
@@ -449,6 +469,51 @@
         div.innerHTML = `${bodyHtml}${outputsHtml}`;
         out.appendChild(div);
       });
+    };
+
+    document.getElementById("nb-in").addEventListener("change", (e) => {
+      loadNotebook(e.target.files?.[0]);
+      e.target.value = "";
+    });
+
+    let dragDepth = 0;
+    const hasFiles = (e) => Array.from(e.dataTransfer?.types || []).includes("Files");
+
+    window.addEventListener("dragover", (e) => {
+      if (hasFiles(e)) e.preventDefault();
+    });
+    window.addEventListener("drop", (e) => {
+      if (hasFiles(e)) e.preventDefault();
+    });
+
+    shell.addEventListener("dragenter", (e) => {
+      if (!hasFiles(e)) return;
+      e.preventDefault();
+      dragDepth++;
+      shell.classList.add("dragover");
+    });
+
+    shell.addEventListener("dragover", (e) => {
+      if (!hasFiles(e)) return;
+      e.preventDefault();
+      e.dataTransfer.dropEffect = "copy";
+      shell.classList.add("dragover");
+    });
+
+    shell.addEventListener("dragleave", (e) => {
+      if (!hasFiles(e)) return;
+      dragDepth = Math.max(0, dragDepth - 1);
+      if (dragDepth === 0) shell.classList.remove("dragover");
+    });
+
+    shell.addEventListener("drop", (e) => {
+      if (!hasFiles(e)) return;
+      e.preventDefault();
+      dragDepth = 0;
+      shell.classList.remove("dragover");
+      const files = Array.from(e.dataTransfer.files || []);
+      const nbFile = files.find((file) => file.name.toLowerCase().endsWith(".ipynb")) || files[0];
+      loadNotebook(nbFile);
     });
   </script>
 </body>
