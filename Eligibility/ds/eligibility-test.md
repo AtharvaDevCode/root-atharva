@@ -297,7 +297,6 @@ Please check whether the following statements are true or false.
 </details>
 
 ### Data Mining (20 points)   
-[Eligibility_DS](files\eligibility_ds.pdf)    
 [Eligibility_DS](files\eligibility_ds.ipynb)    
 ### Text Mining (10 points)   
 <details>
